@@ -1,0 +1,3684 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#231d18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="水滸大富翁" />
+  <title>爆笑水滸傳大富翁 - 北宋群雄爭霸</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper-bg: #f4ebd8;
+      --paper-dark: #e6d7b9;
+      --ink-black: #231d18;
+      --ink-gray: #52473c;
+      --cinnabar: #b92b27;
+      --cinnabar-dark: #8c1d1a;
+      --jade-green: #2d6a4f;
+      --imperial-gold: #c68b17;
+      --water-blue: #27647b;
+    }
+
+    body {
+      font-family: 'Noto Serif TC', serif;
+      background-color: var(--paper-bg);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255, 250, 240, 0.72) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(214, 194, 158, 0.55) 0%, transparent 50%),
+        repeating-linear-gradient(45deg, rgba(139, 115, 85, 0.03) 0px, rgba(139, 115, 85, 0.03) 2px, transparent 2px, transparent 6px);
+      color: var(--ink-black);
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-title {
+      font-family: 'ZCOOL XiaoWei', 'Noto Serif TC', serif;
+    }
+
+    .ink-border {
+      border: 2.5px solid var(--ink-black);
+      box-shadow: 3px 3px 0px rgba(35, 29, 24, 0.85), inset 0 0 15px rgba(166, 138, 96, 0.25);
+      background-color: #fbf6eb;
+    }
+
+    .ink-card {
+      border: 2px solid var(--ink-black);
+      box-shadow: 2px 3px 0px rgba(35, 29, 24, 0.8);
+      background: linear-gradient(180deg, #fdfaf2 0%, #f1e5cd 100%);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .ink-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 4px 5px 0px rgba(35, 29, 24, 0.9);
+    }
+
+    .seal-btn {
+      background: linear-gradient(135deg, #c9322d 0%, #991f1b 100%);
+      color: #fdf8ee;
+      border: 2px solid #59100e;
+      box-shadow: 2px 3px 0px #3d0b09, inset 0 1px 0 rgba(255,255,255,0.25);
+      text-shadow: 1px 1px 1px rgba(0,0,0,0.5);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .seal-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+      box-shadow: 3px 4px 0px #3d0b09;
+    }
+
+    .seal-btn:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: 1px 1px 0px #3d0b09;
+    }
+
+    .seal-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .gold-btn {
+      background: linear-gradient(135deg, #d89b24 0%, #a6710f 100%);
+      color: #fffdf7;
+      border: 2px solid #5c3d05;
+      box-shadow: 2px 3px 0px #3d2803;
+      text-shadow: 1px 1px 1px rgba(0,0,0,0.45);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .gold-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .gold-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .jade-btn {
+      background: linear-gradient(135deg, #357a5b 0%, #1f4f39 100%);
+      color: #fffdf7;
+      border: 2px solid #123022;
+      box-shadow: 2px 3px 0px #0d2419;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .jade-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .jade-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .indigo-btn {
+      background: linear-gradient(135deg, #3182ce 0%, #2b6cb0 100%);
+      color: #fffdf7;
+      border: 2px solid #1a365d;
+      box-shadow: 2px 3px 0px #152c4d;
+      text-shadow: 1px 1px 1px rgba(0,0,0,0.4);
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .indigo-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(0, 1fr));
+      grid-template-rows: repeat(11, minmax(0, 1fr));
+      gap: 3px;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .board-cell {
+      border: 1.5px solid #2b231d;
+      background-color: #fbf5e8;
+      border-radius: 6px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.15s, z-index 0s;
+    }
+
+    .board-cell:hover {
+      transform: scale(1.06);
+      z-index: 30;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+
+    .board-center {
+      grid-column: 2 / 11;
+      grid-row: 2 / 11;
+      background: radial-gradient(circle at center, #fdf9f0 0%, #efe2c6 100%);
+      border: 2.5px solid #2b231d;
+      border-radius: 12px;
+      box-shadow: inset 0 0 24px rgba(139, 108, 66, 0.25);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @keyframes diceShake {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-18deg) scale(1.12); }
+      50% { transform: rotate(18deg) scale(1.15); }
+      75% { transform: rotate(-12deg) scale(1.08); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+
+    .dice-rolling {
+      animation: diceShake 0.45s ease-in-out infinite;
+    }
+
+    @keyframes cardPop {
+      0% { transform: scale(0.75) rotateY(90deg); opacity: 0; }
+      100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+    }
+
+    .card-reveal {
+      animation: cardPop 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e8dac0;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #8c7355;
+      border-radius: 4px;
+    }
+
+    @keyframes tokenBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+    .active-token {
+      animation: tokenBounce 0.9s infinite ease-in-out;
+      z-index: 25;
+    }
+
+    @keyframes bannerSlideIn {
+      0% { transform: translate(-50%, -50%) scale(0.86); opacity: 0; }
+      100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    }
+    .event-banner-show {
+      animation: bannerSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes shrinkProgress {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    .stat-bar-track {
+      background-color: #e2d2b5;
+      border: 1px solid #bba47e;
+      border-radius: 9999px;
+      overflow: hidden;
+      height: 7px;
+      flex: 1;
+    }
+    .stat-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.25s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部古風標題列 -->
+  <header class="bg-[#231d18] text-[#f4ebd8] border-b-4 border-[#b92b27] px-3 py-2 shadow-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg bg-[#b92b27] border-2 border-[#f4ebd8] flex items-center justify-center font-title text-xl font-black shadow">
+          替
+        </div>
+        <div>
+          <h1 class="font-title text-xl sm:text-2xl tracking-wider text-[#f7dca8] leading-none">爆笑水滸傳大富翁</h1>
+          <p class="text-[11px] text-[#cbbba0] hidden sm:block">北宋全國輿圖・一百零八將群雄爭霸</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button type="button" id="btn-install-top" class="indigo-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold">
+          📲 一鍵安裝
+        </button>
+        <button type="button" id="btn-save-game" class="hidden seal-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold">
+          💾 儲存記錄
+        </button>
+        <button type="button" id="btn-load-game" class="hidden gold-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold">
+          📂 讀取記錄
+        </button>
+        <button type="button" id="btn-codex" class="px-3 py-1.5 rounded-lg bg-[#3b3129] hover:bg-[#4e4137] border border-[#8c7355] text-xs sm:text-sm font-bold text-[#f7dca8] transition cursor-pointer">
+          📜 水滸圖鑑與規則
+        </button>
+        <button type="button" id="btn-restart" class="hidden px-3 py-1.5 rounded-lg bg-[#6e1c19] hover:bg-[#8c231f] border border-[#d67c79] text-xs sm:text-sm font-bold text-white transition cursor-pointer">
+          🔄 重開戰局
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 畫面一：開局選角與設定大廳 ==================== -->
+  <main id="setup-screen" class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 flex flex-col gap-4">
+    <!-- 戰局規則設定列 -->
+    <section class="ink-border rounded-xl p-4 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 class="font-title text-2xl text-[#8c1d1a] flex flex-wrap items-center gap-2">
+            <span>🏯 聚義廳點將台</span>
+            <span class="text-xs font-sans bg-[#b92b27] text-white px-2.5 py-0.5 rounded-full">128位全角色・完整六維數值</span>
+          </h2>
+          <button type="button" id="btn-home-load" class="gold-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1">
+            📂 讀取記錄（續玩舊檔）
+          </button>
+          <button type="button" id="btn-home-install" class="indigo-btn px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1">
+            📲 一鍵安裝至桌面
+          </button>
+        </div>
+        <p class="text-xs sm:text-sm text-[#52473c] mt-1.5">
+          基礎起始資金 <strong>10,000 兩</strong>（富豪特技 11,500 兩）｜副將<strong>人數不限</strong>（疊加 <strong>60%</strong> 六維）｜每城最多駐守 <strong>3 武將</strong>（城防＝武力＋統御＋智力，政治40起每+5點過路費+2%）。
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto">
+        <div class="flex flex-col">
+          <label class="text-[11px] font-bold text-[#52473c]">對戰人數與模式</label>
+          <select id="player-count-select" class="mt-0.5 px-3 py-1.5 rounded-lg border-2 border-[#231d18] bg-[#fffdf7] text-sm font-bold cursor-pointer">
+            <option value="2-ai" selected>2人對戰（玩家 vs 電腦AI）</option>
+            <option value="3-ai">3人混戰（1玩家 vs 2電腦AI）</option>
+            <option value="4-ai">4人大亂鬥（1玩家 vs 3電腦AI）</option>
+            <option value="2-pvp">2人本機輪流對戰</option>
+            <option value="3-pvp">3人本機輪流對戰</option>
+            <option value="4-pvp">4人本機輪流對戰</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col">
+          <label class="text-[11px] font-bold text-[#52473c]">稱霸勝利條件</label>
+          <select id="win-goal-select" class="mt-0.5 px-3 py-1.5 rounded-lg border-2 border-[#231d18] bg-[#fffdf7] text-sm font-bold cursor-pointer">
+            <option value="25000" selected>總資產達 25,000 兩（標準局）</option>
+            <option value="18000">總資產達 18,000 兩（快節奏）</option>
+            <option value="35000">總資產達 35,000 兩（持久戰）</option>
+            <option value="999999">淘汰所有對手破產為止</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 ml-auto lg:ml-2 mt-2 sm:mt-0">
+          <button type="button" id="btn-home-load-2" class="gold-btn px-4 py-2.5 rounded-xl font-title text-base sm:text-lg tracking-wider">
+            📂 讀取記錄
+          </button>
+          <button type="button" id="btn-start-game" class="seal-btn px-5 py-2.5 rounded-xl font-title text-base sm:text-lg tracking-wider">
+            ⚔️ 鳴鼓開戰！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 醒目狀態提示列 -->
+    <div id="active-slot-banner" class="bg-[#231d18] text-[#f7dca8] border-2 border-[#c68b17] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow">
+      <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+        <span class="px-2 py-0.5 rounded bg-[#b92b27] text-white text-xs">點將狀態</span>
+        <span id="active-slot-status-text">目前正在為【玩家一（宋江）】挑選主將 — 請點擊下方任一好漢卡片更換，或點擊上方切換其他玩家</span>
+      </div>
+      <button type="button" id="btn-randomize-all" class="px-3 py-1 rounded-lg bg-[#d89b24] hover:bg-[#e5a932] text-[#231d18] text-xs font-black transition cursor-pointer">
+        🎲 全部隨機點將
+      </button>
+    </div>
+
+    <!-- 玩家席位預覽卡 -->
+    <section id="player-slots-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></section>
+
+    <!-- 角色篩選分頁與全武將選擇池 -->
+    <section class="ink-border rounded-xl p-4 flex-1 flex flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#d4c3a3]">
+        <div class="flex flex-wrap gap-1.5" id="faction-tabs">
+          <button type="button" data-tab="all" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#231d18] text-[#f7dca8] cursor-pointer">
+            全部群雄 (128)
+          </button>
+          <button type="button" data-tab="tiangang" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#e6d7b9] text-[#231d18] hover:bg-[#d8c49e] cursor-pointer">
+            ⭐ 三十六天罡 (36)
+          </button>
+          <button type="button" data-tab="disha" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#e6d7b9] text-[#231d18] hover:bg-[#d8c49e] cursor-pointer">
+            🔥 七十二地煞 (72)
+          </button>
+          <button type="button" data-tab="court" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#e6d7b9] text-[#231d18] hover:bg-[#d8c49e] cursor-pointer">
+            👑 朝廷與江湖名角 (20)
+          </button>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <input id="roster-search" type="text" placeholder="🔍 搜尋姓名、外號或特技..."
+                 class="px-3 py-1.5 rounded-lg border-2 border-[#8c7355] bg-[#fffdf7] text-xs sm:text-sm w-full sm:w-56 focus:outline-none focus:border-[#b92b27]" />
+        </div>
+      </div>
+
+      <div id="roster-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2.5 mt-3 max-h-[54vh] overflow-y-auto pr-1"></div>
+    </section>
+  </main>
+
+  <!-- ==================== 畫面二：大富翁主遊戲棋盤 ==================== -->
+  <main id="game-screen" class="hidden flex-1 w-full max-w-[1440px] mx-auto p-2 sm:p-3 flex flex-col lg:flex-row gap-3">
+    <div class="flex-1 flex items-center justify-center">
+      <div id="board-grid" class="board-grid"></div>
+    </div>
+
+    <aside class="w-full lg:w-80 xl:w-96 flex flex-col gap-2.5">
+      <div class="ink-border rounded-xl p-3">
+        <div class="flex items-center justify-between border-b border-[#cbbba0] pb-1.5 mb-2">
+          <h3 class="font-title text-lg text-[#8c1d1a]">🚩 群雄勢力榜</h3>
+          <div class="flex items-center gap-1.5">
+            <span id="round-badge" class="text-xs font-bold bg-[#8c1d1a] text-white px-2 py-0.5 rounded">第1回合</span>
+            <span id="goal-badge" class="text-xs font-bold bg-[#231d18] text-[#f7dca8] px-2 py-0.5 rounded">目標: 25,000兩</span>
+          </div>
+        </div>
+        <div id="players-status-list" class="flex flex-col gap-2 max-h-[52vh] overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="ink-border rounded-xl p-3 flex-1 flex flex-col">
+        <div class="flex items-center justify-between border-b border-[#cbbba0] pb-1.5 mb-2">
+          <h3 class="font-title text-lg text-[#27647b]">🃏 錦囊計謀手牌</h3>
+          <span id="hand-count-badge" class="text-xs font-bold text-[#52473c]">0 / 5 張</span>
+        </div>
+        <div id="hand-cards-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2 overflow-y-auto max-h-64 pr-1"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== 通用互動彈窗 ==================== -->
+  <div id="modal-overlay" class="hidden fixed inset-0 bg-black/65 backdrop-blur-[2px] z-[2400] flex items-center justify-center p-3">
+    <div id="modal-box" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);" class="ink-border rounded-2xl max-w-2xl w-[94%] p-4 sm:p-5 shadow-2xl max-h-[92vh] overflow-y-auto"></div>
+  </div>
+
+  <!-- 輕量提示吐司訊息 -->
+  <div id="toast-banner" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[2600] bg-[#231d18] text-[#f7dca8] border-2 border-[#c68b17] px-5 py-2.5 rounded-full shadow-xl font-bold text-sm tracking-wide"></div>
+
+  <!-- 全玩家（含電腦AI）江湖快報事件方塊：精準置於遊戲畫面正中央 -->
+  <div id="event-broadcast" class="hidden fixed inset-0 z-[2500] bg-black/40 backdrop-blur-[1px] pointer-events-auto">
+    <div id="event-broadcast-card" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);" class="ink-border rounded-2xl w-[92%] max-w-md p-4 sm:p-5 bg-gradient-to-b from-[#fffdf7] to-[#f2e4c8] border-4 border-[#8c1d1a] shadow-[0_12px_36px_rgba(0,0,0,0.65)] overflow-hidden">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-[#d4c3a3] pb-2 mb-3">
+        <div class="flex items-center gap-1.5">
+          <span id="eb-badge" class="px-2.5 py-0.5 rounded text-xs font-bold text-white bg-[#8c1d1a]">江湖快報</span>
+          <span id="eb-actor-tag" class="text-xs sm:text-sm font-bold text-[#52473c]">玩家動態</span>
+        </div>
+        <button type="button" id="eb-close-btn" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#e6d7b9] hover:bg-[#d6c29c] text-[#231d18] border border-[#8c7355] cursor-pointer">
+          ✕ 關閉
+        </button>
+      </div>
+      <div class="flex items-center gap-3.5">
+        <div id="eb-avatar" class="shrink-0"></div>
+        <div class="min-w-0 flex-1 text-left">
+          <h4 id="eb-title" class="font-title text-xl sm:text-2xl text-[#8c1d1a] leading-snug">事件標題</h4>
+          <p id="eb-desc" class="text-xs sm:text-sm text-[#231d18] mt-1.5 leading-relaxed">事件原因與結果說明</p>
+        </div>
+      </div>
+      <div class="mt-3.5 h-2 w-full bg-[#e2d2b5] rounded-full overflow-hidden border border-[#cbbba0]">
+        <div id="eb-progress" class="h-full bg-[#b92b27] rounded-full"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/**
+ * ============================================================================
+ * 零、 PWA 一鍵安裝系統（動態水墨圖示、Manifest 與離線快取 Service Worker）
+ * ============================================================================
+ */
+let deferredInstallPrompt = null;
+
+function setupOneClickInstallPWA() {
+  try {
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+      <rect width="512" height="512" rx="96" fill="#231d18"/>
+      <rect x="28" y="28" width="456" height="456" rx="76" fill="#b92b27" stroke="#f7dca8" stroke-width="14"/>
+      <text x="256" y="330" font-size="250" font-weight="900" text-anchor="middle" fill="#fdf8ee" font-family="serif">替</text>
+      <text x="256" y="438" font-size="52" font-weight="700" text-anchor="middle" fill="#f7dca8" font-family="sans-serif">水滸大富翁</text>
+    </svg>`;
+    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+    const appleIcon = document.createElement('link');
+    appleIcon.rel = 'apple-touch-icon';
+    appleIcon.href = iconUrl;
+    document.head.appendChild(appleIcon);
+
+    const manifestObj = {
+      name: '爆笑水滸傳大富翁 - 北宋群雄爭霸',
+      short_name: '水滸大富翁',
+      description: '128位水滸全角色・六維屬性・攻城單挑・北宋40格大富翁',
+      start_url: location.href,
+      display: 'standalone',
+      background_color: '#f4ebd8',
+      theme_color: '#231d18',
+      icons: [
+        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+      ]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+    const manifestLink = document.createElement('link');
+    manifestLink.rel = 'manifest';
+    manifestLink.href = URL.createObjectURL(manifestBlob);
+    document.head.appendChild(manifestLink);
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      const swCode = `
+        const CACHE_NAME = 'shuihu-monopoly-v1';
+        self.addEventListener('install', e => self.skipWaiting());
+        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+        self.addEventListener('fetch', e => {
+          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+  } catch (e) {}
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    ['btn-install-top', 'btn-home-install'].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) {
+        btn.innerHTML = '📲 立即安裝 App';
+        btn.classList.add('ring-2', 'ring-[#f7dca8]');
+      }
+    });
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    showToast('🎉 《爆笑水滸傳大富翁》已成功安裝至你的裝置！');
+  });
+}
+
+async function triggerOneClickInstall() {
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (choice && choice.outcome === 'accepted') {
+        showToast('🎉 正在為你建立桌面應用程式捷徑！');
+      }
+      return;
+    } catch (err) {}
+  }
+
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (isStandalone) {
+    showToast('✅ 你目前已經在獨立應用程式模式中遊玩囉！');
+    return;
+  }
+
+  openModal(`
+    <div class="text-center">
+      <div class="text-4xl mb-2">📲</div>
+      <h3 class="font-title text-2xl text-[#8c1d1a] mb-2">一鍵安裝《爆笑水滸傳大富翁》</h3>
+      <p class="text-xs sm:text-sm text-[#52473c] mb-3 leading-relaxed">
+        將本遊戲安裝至手機主畫面或電腦桌面，即可像原生 App 一樣全螢幕暢玩，並自動保留本地存檔記錄！
+      </p>
+      <div class="bg-[#f4ebd8] border border-[#cbbba0] rounded-xl p-3 text-left text-xs sm:text-sm space-y-2 mb-4">
+        <div><strong>💻 電腦版 Chrome / Edge：</strong>點擊網址列右側的「安裝圖示（電腦＋向下箭頭）」或瀏覽器選單「<strong>安裝爆笑水滸傳大富翁</strong>」。</div>
+        <div><strong>📱 iPhone / iPad (Safari)：</strong>點擊底部「<strong>分享按鈕 (□↑)</strong>」$\rightarrow$ 選擇「<strong>加入主畫面</strong>」。</div>
+        <div><strong>🤖 Android 手機：</strong>點擊瀏覽器右上角「<strong>⋮ 選單</strong>」$\rightarrow$ 選擇「<strong>安裝應用程式</strong>」或「<strong>加到主畫面</strong>」。</div>
+        <div><strong>📥 單檔離線版下載：</strong>也可直接點擊下方按鈕下載完整單頁 HTML 檔案，雙擊隨時離線開玩！</div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2.5">
+        <button type="button" onclick="downloadOfflineGameHTML()" class="jade-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">
+          ⬇️ 下載單檔離線版 (.html)
+        </button>
+        <button type="button" onclick="closeModal()" class="seal-btn px-5 py-2 rounded-xl font-bold text-xs sm:text-sm">
+          我知道了
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+function downloadOfflineGameHTML() {
+  try {
+    const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = '爆笑水滸傳大富翁.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('⬇️ 已下載《爆笑水滸傳大富翁.html》，可直接雙擊執行！');
+  } catch (e) {
+    showToast('下載失敗，請使用瀏覽器「另存新檔」保存頁面。');
+  }
+}
+
+/**
+ * ============================================================================
+ * 一、 全 128 位水滸角色完整資料庫（含完整六維：武力、智力、魅力、政治、統御、防禦）
+ * ============================================================================
+ */
+const RAW_CHARACTERS = [
+  // --- 36 天罡星 ---
+  ['songjiang','天魁星','宋江','及時雨','tiangang','liangshan',45,82,95,96,88,56,'及時雨','買地折價10%，招募副將花費減少','#d4a88c','#1e3a5f','official','short','abacus'],
+  ['lujunyi','天罡星','盧俊義','玉麒麟','tiangang','liangshan',96,78,94,80,92,94,'玉麒麟','起始資金11,500兩，攻城守城戰力+10','#f5d5b8','#ffffff','crown','long','spear'],
+  ['wuyong','天機星','吳用','智多星','tiangang','liangshan',30,98,85,92,90,48,'智多星','計謀卡效果+100兩，守城戒心更高','#fae0c8','#2b6cb0','scholar','goatee','fan'],
+  ['gongsunsheng','天閒星','公孫勝','入雲龍','tiangang','liangshan',78,95,84,65,80,76,'入雲龍','免疫一次壞命運卡','#f0d0b0','#553c9a','taoist','long','sword'],
+  ['guansheng','天勇星','關勝','大刀','tiangang','liangshan',97,75,88,70,94,90,'青龍威壓','敵方踩中我方城池過路費+15%','#d97757','#276749','bandana','long','halberd'],
+  ['linchong','天雄星','林沖','豹子頭','tiangang','liangshan',97,72,86,60,86,92,'豹子頭火併','攻城奪地時武力判定額外+12','#eac4a3','#c53030','helmet','full','spear'],
+  ['qinming','天猛星','秦明','霹靂火','tiangang','liangshan',94,50,72,48,78,86,'霹靂火','攻城獲勝順帶拆毀敵城1級建築','#d9826c','#dd6b20','helmet','short','mace'],
+  ['huyanzhuo','天威星','呼延灼','雙鞭','tiangang','liangshan',95,74,82,76,90,93,'連環鐵騎','己方城池基礎防禦額外+10','#e2b896','#2d3748','helmet','full','whip'],
+  ['huarong','天英星','花榮','小李廣','tiangang','liangshan',92,80,95,75,84,82,'百步穿楊','攻城戰先手箭襲+8戰力','#fae3cc','#e2e8f0','crown','none','bow'],
+  ['chaijin','天貴星','柴進','小旋風','tiangang','liangshan',55,80,92,95,76,62,'丹書鐵券','起始資金11,500兩，免除一次大牢罰款','#f7dcc2','#6b46c1','crown','goatee','tablet'],
+  ['liying','天富星','李應','撲天雕','tiangang','liangshan',85,84,82,88,85,80,'李家莊財庫','起始資金11,500兩，經過起點多領300兩','#ecc7a5','#b7791f','official','short','dagger'],
+  ['zhutong','天滿星','朱仝','美髯公','tiangang','liangshan',86,74,88,78,82,84,'美髯義氣','經過他人城池過路費減免15%','#d97b59','#2f855a','official','long','blade'],
+  ['luzhishen','天孤星','魯智深','花和尚','tiangang','liangshan',95,58,88,42,76,95,'倒拔垂楊柳','路過敵城有機率拆降1級建築','#e8be9a','#718096','bald','full','staff'],
+  ['wusong','天傷星','武松','行者','tiangang','liangshan',98,65,90,50,74,94,'景陽岡神威','單挑戰力+10，踩景陽岡必獲雙倍賞金','#e5b893','#1a202c','headband','none','blade'],
+  ['dongping','天立星','董平','雙槍將','tiangang','liangshan',93,70,89,62,78,82,'雙槍疾風','連續進攻與單挑額外+6戰力','#f3d2b3','#3182ce','feather','none','spear'],
+  ['zhangqing_arrow','天捷星','張清','沒羽箭','tiangang','liangshan',89,76,85,58,74,78,'沒羽飛石','單挑開場飛石砸暈對手-8武力','#f5d7b9','#38a169','bandana','none','stone'],
+  ['yangzhi','天暗星','楊志','青面獸','tiangang','liangshan',92,72,68,66,82,88,'祖傳寶刀','青面胎記威嚇，守城防禦+8','#cfa886','#4a5568','hat','short','blade'],
+  ['xuning','天祐星','徐寧','金槍手','tiangang','liangshan',88,74,80,72,80,91,'鉤鐮破陣','雁翎圈金甲護體，攻城防禦兼備','#f4d4b8','#d69e2e','crown','none','spear'],
+  ['suochao','天空星','索超','急先鋒','tiangang','liangshan',91,52,70,55,75,85,'急先鋒','擲骰步數常多跑1格搶占空地','#e3b48c','#c53030','helmet','short','axe'],
+  ['daizong','天速星','戴宗','神行太保','tiangang','liangshan',64,82,80,84,72,66,'神行甲馬','腿綁四張甲馬，移動步數常+2步','#e9c29e','#2c5282','official','short','scroll'],
+  ['liutang','天異星','劉唐','赤髮鬼','tiangang','liangshan',88,55,68,35,68,80,'赤髮狂襲','劫奪生辰綱與搶錢事件收益+150兩','#c99674','#1a202c','redhair','full','blade'],
+  ['likui','天殺星','李逵','黑旋風','tiangang','liangshan',94,22,68,18,58,88,'黑旋風暴走','單挑+8武力，常隨機暴衝砍翻路邊攤','#6b442a','#9b2c2c','wild','full','axe'],
+  ['shi_jin','天微星','史進','九紋龍','tiangang','liangshan',90,64,86,60,76,84,'九紋龍氣概','身刺九龍買地氣勢十足，小城折扣10%','#ecc5a1','#2b6cb0','bandana','none','spear'],
+  ['muhong','天究星','穆弘','沒遮攔','tiangang','liangshan',86,66,76,74,80,78,'潯陽豪霸','在江淮分區城池過路費額外+20%','#e2b58e','#c53030','bandana','short','blade'],
+  ['leiheng','天退星','雷橫','插翅虎','tiangang','liangshan',85,60,74,68,72,82,'插翅虎躍','有30%機率直接跳過不良命運格','#cfa17c','#2f855a','official','full','blade'],
+  ['lijun','天壽星','李俊','混江龍','tiangang','liangshan',86,84,90,85,91,82,'混江水師','水泊渡口與太湖格行動必獲獎勵','#c6936e','#2b6cb0','bandana','short','oar'],
+  ['ruanxiaoer','天劍星','阮小二','立地太歲','tiangang','liangshan',84,62,75,50,76,80,'石碣水寨','山東水泊分區城池防禦+10','#c4926c','#744210','hat','full','trident'],
+  ['zhangheng','天平星','張橫','船火兒','tiangang','liangshan',83,64,70,48,70,76,'船火兒','水鄉渡口路過向對手多收150兩渡資','#cd9b75','#2d3748','bandana','short','dagger'],
+  ['ruanxiaowu','天罪星','阮小五','短命二郎','tiangang','liangshan',85,66,76,46,68,77,'短命拼命','資金低於3000兩時單挑武力+15','#c99672','#1a202c','bandana','none','dagger'],
+  ['zhangshun','天損星','張順','浪裡白條','tiangang','liangshan',87,74,86,56,74,81,'浪裡白條','水域事件必勝並額外撈取200兩','#fff0e0','#3182ce','bandana','none','dagger'],
+  ['ruanxiaoqi','天敗星','阮小七','活閻羅','tiangang','liangshan',86,72,82,45,68,78,'活閻羅','抽到壞命運卡時有40%機率反轉發財','#cfa07a','#2b6cb0','hat','none','dagger'],
+  ['yangxiong','天牢星','楊雄','病關索','tiangang','liangshan',86,68,74,70,72,80,'病關索','攻城與驅逐守將時戰力+6','#e5c89b','#c53030','flower','short','blade'],
+  ['shixiu','天慧星','石秀','拚命三郎','tiangang','liangshan',88,82,78,55,72,83,'拚命三郎','挑戰地價1800以上大城時武力+12','#e7be99','#2d3748','bandana','none','dagger'],
+  ['xiezhen','天暴星','解珍','兩頭蛇','tiangang','liangshan',84,56,72,44,66,78,'兩頭蛇','山林地格搜刮銀兩+150兩','#c8946e','#744210','furhat','short','trident'],
+  ['xiebao','天哭星','解寶','雙尾蠍','tiangang','liangshan',85,54,70,42,66,77,'雙尾蠍','單挑獲勝獎金額外+100兩','#c48f68','#9c4221','wild','none','trident'],
+  ['yanqing','天巧星','燕青','浪子','tiangang','liangshan',84,86,95,85,82,79,'浪子機靈','交涉免租魅力判定+15，招募副將打8折','#fae3ce','#2c5282','tiltedhat','none','flute'],
+
+  // --- 72 地煞星 ---
+  ['zhuwu','地魁星','朱武','神機軍師','disha','liangshan',55,92,78,84,86,65,'陣圖妙算','駐守城池時城防額外+12','#f3d5b8','#4a5568','taoist','long','scroll'],
+  ['huangxin','地煞星','黃信','鎮三山','disha','liangshan',82,68,74,76,78,80,'鎮三山','山東分區城池過路費+15%','#e2b58e','#2f855a','helmet','short','sword'],
+  ['sunli','地勇星','孫立','病尉遲','disha','liangshan',90,76,78,74,84,86,'臥底策反','攻城時降低守方10點城防','#e3c193','#2d3748','official','short','whip'],
+  ['xuanzan','地傑星','宣贊','醜郡馬','disha','liangshan',82,66,35,74,72,78,'醜萌郡馬','雖長相驚悚但領朝廷俸祿，過起點+200兩','#7a5236','#805ad5','crown','full','blade'],
+  ['haosiwen','地雄星','郝思文','井木犴','disha','liangshan',84,68,72,68,76,79,'井木犴','駐守城池雙將搭配城防再+8','#dfaf86','#2b6cb0','helmet','short','spear'],
+  ['hantao','地威星','韓滔','百勝將','disha','liangshan',84,68,74,70,78,81,'百勝衝鋒','攻打0級空地城池必勝','#e8be9a','#cbd5e0','helmet','short','spear'],
+  ['pengqi','地英星','彭玘','天目將','disha','liangshan',83,66,72,68,76,80,'天目凝視','識破陷阱，踩壞命運格損失減半','#ecc5a1','#d69e2e','helmet','short','spear'],
+  ['shantinggui','地奇星','單廷珪','聖水將','disha','liangshan',82,74,75,72,78,79,'聖水浸淹','江淮與江南分區城池過路費+15%','#f1d1b3','#3182ce','helmet','none','spear'],
+  ['weidingguo','地猛星','魏定國','神火將','disha','liangshan',82,72,74,70,76,78,'神火突襲','攻城獲勝有機率燒毀敵方1級建築','#d97959','#c53030','helmet','short','blade'],
+  ['xiaorang','地文星','蕭讓','聖手書生','disha','liangshan',25,88,80,90,74,45,'偽造文書','高仿朝廷公文，官府罰款減免70%','#f7dec6','#edf2f7','glasses','short','brush'],
+  ['peixuan','地正星','裴宣','鐵面孔目','disha','liangshan',58,85,76,92,80,68,'鐵面無私','政治92可直接擺平大牢通緝事件','#8d6346','#1a202c','official','short','abacus'],
+  ['oupeng','地闊星','歐鵬','摩雲金翅','disha','liangshan',83,65,74,64,74,77,'金翅掠陣','單挑先手速度加倍，戰力+5','#e5b893','#d69e2e','feather','none','spear'],
+  ['dengfei','地闔星','鄧飛','火眼狻猊','disha','liangshan',82,62,66,58,70,76,'火眼搜寶','踩機會格額外獲得150兩','#d98468','#9b2c2c','bandana','full','whip'],
+  ['yanshun','地強星','燕順','錦毛虎','disha','liangshan',81,64,70,62,74,75,'清風山寨','山寨建築升級費用打85折','#d49b72','#b7791f','furhat','full','blade'],
+  ['yanglin','地暗星','楊林','錦豹子','disha','liangshan',79,72,74,64,72,74,'錦豹探路','路過無主地買地折價8%','#e6ba95','#d69e2e','bandana','none','spear'],
+  ['lingzhen','地軸星','凌振','轟天雷','disha','liangshan',68,88,70,72,78,74,'轟天大砲','施放破壞類計謀卡效果提升50%','#8c7b70','#2d3748','wild','none','cannon'],
+  ['jiangjing','地會星','蔣敬','神算子','disha','liangshan',45,90,72,91,82,58,'神算理財','所有城池升級費用打8折','#f2d2b6','#2f855a','scholar','goatee','abacus'],
+  ['lvfang','地佐星','呂方','小溫侯','disha','liangshan',81,64,84,60,72,76,'小溫侯','Cosplay呂布帥氣逼人，魅力交涉+8','#f6d9be','#c53030','feather','none','halberd'],
+  ['guosheng','地佑星','郭盛','賽仁貴','disha','liangshan',81,64,84,60,72,77,'賽仁貴','白袍銀戟造型拉風，買地折價8%','#f8dec6','#ffffff','helmet','none','halberd'],
+  ['andaoquan','地靈星','安道全','神醫','disha','liangshan',20,93,86,75,70,52,'妙手回春','每回合自動恢復200兩醫館診金','#f5d8bc','#2f855a','scholar','long','gourd'],
+  ['huangfuduan','地獸星','皇甫端','紫髯伯','disha','liangshan',40,84,78,70,74,56,'良駒調教','神駒加持，每次擲骰額外多跑1步','#e8c3a3','#744210','hat','purplebeard','whip'],
+  ['wangying','地微星','王英','矮腳虎','disha','liangshan',76,55,48,52,64,70,'矮腳虎','遇女將角色交涉必敗，但搶錢+100兩','#d8a47c','#c53030','bandana','short','spear'],
+  ['husanniang','地慧星','扈三娘','一丈青','disha','liangshan',88,75,96,70,80,82,'一丈青威名','路過男性城主城池70%機率免過路費','#ffe4d6','#c53030','feather','none','blade'],
+  ['baoxu','地暴星','鮑旭','喪門神','disha','liangshan',84,45,52,40,65,75,'喪門狂砍','單挑勝利額外多搶120兩','#b88260','#1a202c','wild','full','sword'],
+  ['fanrui','地然星','樊瑞','混世魔王','disha','liangshan',80,86,62,58,76,75,'妖法迷陣','守城時敵方攻城骰點-2','#b59e8c','#1a202c','taoist','wild','sword'],
+  ['kongming','地猖星','孔明','毛頭星','disha','liangshan',74,62,68,64,68,72,'白虎山莊','莊園買地費用減少150兩','#e3b48c','#744210','wild','none','blade'],
+  ['kongliang','地狂星','孔亮','獨火星','disha','liangshan',75,58,66,62,68,72,'獨火星','攻城時自帶火氣武力+6','#df9e7a','#c53030','bandana','none','blade'],
+  ['xiangchong','地飛星','項充','八臂哪吒','disha','liangshan',83,58,60,45,72,81,'飛刀盾陣','駐守城池時城防額外+10','#c68e68','#2d3748','bandana','full','dagger'],
+  ['ligun','地走星','李袞','飛天大聖','disha','liangshan',82,56,58,44,72,80,'標槍齊發','駐守城池時城防額外+10','#c9926c','#9b2c2c','bandana','full','spear'],
+  ['jindajian','地巧星','金大堅','玉臂匠','disha','liangshan',42,86,74,85,74,56,'巧奪天工','建築升級費用減少15%','#f1d0b2','#b7791f','glasses','short','seal'],
+  ['malin','地明星','馬麟','鐵笛仙','disha','liangshan',79,68,74,58,70,74,'鐵笛仙','吹鐵笛擾敵，對手交涉成功率降低','#cfa07a','#2b6cb0','bandana','none','flute'],
+  ['tongwei','地進星','童威','出洞蛟','disha','liangshan',78,66,70,58,72,75,'出洞蛟','水路渡口格必獲250兩外快','#c4906a','#c53030','bandana','none','dagger'],
+  ['tongmeng','地退星','童猛','翻江蜃','disha','liangshan',77,65,69,56,71,74,'翻江蜃','經過太湖水寨反賺250兩','#c8946e','#2b6cb0','bandana','none','trident'],
+  ['mengkang','地滿星','孟康','玉幡竿','disha','liangshan',68,80,74,68,74,68,'造船大師','江淮分區城池升級費打75折','#fae2cc','#744210','hat','none','oar'],
+  ['houjian','地遂星','侯健','通臂猿','disha','liangshan',50,82,76,65,68,55,'巧手裁縫','為全軍縫製戰袍，副將招募費減100兩','#e6bc98','#38a169','scholar','none','scissors'],
+  ['chenda','地周星','陳達','跳澗虎','disha','liangshan',77,62,68,56,68,73,'跳澗虎','西北關中分區買地折價12%','#d8a47c','#b7791f','bandana','short','spear'],
+  ['yangchun','地隱星','楊春','白花蛇','disha','liangshan',77,65,68,58,68,74,'白花蛇','偷襲攻城時敵方城防降低8點','#f4d6ba','#edf2f7','bandana','none','blade'],
+  ['zhengtianshou','地異星','鄭天壽','白面郎君','disha','liangshan',76,68,80,60,68,72,'白面郎君','靠高顏值魅力交涉判定+10','#fff0e0','#e2e8f0','bandana','none','spear'],
+  ['taozongwang','地理星','陶宗旺','九尾龜','disha','liangshan',72,64,68,58,72,82,'築城挖壕','買下城池自帶龜殼護城，防禦+8','#b88460','#2f855a','hat','short','spade'],
+  ['songqing','地俊星','宋清','鐵扇子','disha','liangshan',45,74,78,82,78,56,'梁山大總管','每回合自動領取220兩伙食結餘','#dba984','#2c5282','scholar','short','fan'],
+  ['yuehe','地樂星','樂和','鐵叫子','disha','liangshan',62,78,88,74,70,62,'妙音安撫','歌聲動聽，交涉免租魅力+12','#f5d7b9','#3182ce','official','none','flute'],
+  ['gongwang','地捷星','龔旺','花項虎','disha','liangshan',78,60,64,55,68,75,'花項虎','飛槍伏擊，路過敵城過路費減少10%','#d9a278','#2f855a','bandana','none','spear'],
+  ['dingdesun','地速星','丁得孫','中箭虎','disha','liangshan',78,58,62,54,68,74,'中箭虎','愈戰愈勇，單挑武力+5','#d49b72','#d69e2e','bandana','short','trident'],
+  ['muchun','地鎮星','穆春','小遮攔','disha','liangshan',74,62,68,66,70,72,'小遮攔','在江淮城池收取過路費+15%','#e5b893','#3182ce','bandana','none','blade'],
+  ['caozheng','地稽星','曹正','操刀鬼','disha','liangshan',76,68,72,60,68,73,'操刀鬼','1級客棧過路費額外+25%','#ecc5a1','#ffffff','bandana','short','blade'],
+  ['songwan','地魔星','宋萬','雲裡金剛','disha','liangshan',70,60,68,62,70,74,'梁山元老','山東分區城池買地折價10%','#dfb18a','#744210','bandana','full','halberd'],
+  ['duqian','地妖星','杜遷','摸著天','disha','liangshan',69,62,66,60,68,72,'摸著天','高個子視野好，踩機會格獎勵+100兩','#e3b790','#4a5568','bandana','short','spear'],
+  ['xueyong','地幽星','薛永','病大蟲','disha','liangshan',77,66,70,58,66,72,'江湖賣藝','每次經過起點額外賺250兩賣藝錢','#e6cf9e','#2d3748','bandana','none','spear'],
+  ['shien','地伏星','施恩','金眼彪','disha','liangshan',76,68,74,68,70,72,'快活林少東','所有1級客棧過路費+30%','#f7dec6','#b7791f','bandana','none','fist'],
+  ['lizhong','地僻星','李忠','打虎將','disha','liangshan',75,62,64,56,66,71,'賣膏藥','小氣摳門，付過路費時自動省下100兩','#e2b58e','#744210','bandana','short','spear'],
+  ['zhoutong','地空星','周通','小霸王','disha','liangshan',76,52,60,54,66,70,'小霸王','虛張聲勢嚇唬對手，交涉時偶有奇效','#e5b893','#c53030','crown','short','spear'],
+  ['tanglong','地孤星','湯隆','金錢豹子','disha','liangshan',76,78,64,56,72,82,'打鐵鑄甲','駐守城池時城防額外+10','#b88260','#4a5568','bandana','full','hammer'],
+  ['duxing','地全星','杜興','鬼臉兒','disha','liangshan',76,72,40,74,72,72,'鬼臉管家','管理城池有方，升級建築省15%','#8c7b6b','#2d3748','scholar','full','blade'],
+  ['zouyuan','地短星','鄒淵','出林龍','disha','liangshan',76,66,70,58,68,73,'出林龍','山林地格搜刮獎勵+120兩','#cfa17c','#2f855a','furhat','short','axe'],
+  ['zourun','地角星','鄒潤','獨角龍','disha','liangshan',78,60,64,52,66,76,'獨角鐵頭功','頭撞城門，攻城武力+8','#c8946e','#744210','horn','short','axe'],
+  ['zhugui','地囚星','朱貴','旱地忽律','disha','liangshan',66,82,78,76,76,65,'梁山情報站','每回合抽計謀卡機率大幅提升','#e8be9a','#2c5282','scholar','goatee','bow'],
+  ['zhufu','地藏星','朱富','笑面虎','disha','liangshan',64,78,82,74,74,64,'笑面虎','笑裡藏刀，交涉免租魅力+10','#f3d2b3','#2f855a','scholar','none','gourd'],
+  ['caifu','地平星','蔡福','鐵臂膊','disha','liangshan',78,66,70,68,72,78,'鐵臂膊','入獄時可免除一半贖金直接出獄','#d8a47c','#1a202c','official','full','blade'],
+  ['caiqing','地損星','蔡慶','一枝花','disha','liangshan',74,60,72,62,66,70,'一枝花','耳戴大紅花，魅力交涉判定+8','#e2b58e','#c53030','flower','short','blade'],
+  ['lili','地奴星','李立','催命判官','disha','liangshan',74,70,62,54,66,70,'揭陽嶺黑店','己方客棧過路費額外+20%','#c9926c','#2d3748','bandana','redbeard','dagger'],
+  ['liyun','地察星','李雲','青眼虎','disha','liangshan',78,64,70,72,74,77,'青眼捕頭','防範對手偷錢偷牌計謀卡','#dfaf86','#2f855a','official','short','blade'],
+  ['jiaoting','地惡星','焦挺','沒面目','disha','liangshan',84,50,58,45,64,81,'相撲摔跤王','單挑近戰武力+8','#cfa07a','#744210','bald','none','fist'],
+  ['shiyong','地醜星','石勇','石將軍','disha','liangshan',75,60,66,52,66,72,'賭場老手','擲骰與抽卡運氣佳，偶爾多賺200兩','#d49b72','#4a5568','bandana','short','blade'],
+  ['sunxin','地數星','孫新','小尉遲','disha','liangshan',82,68,75,66,74,78,'小尉遲','夫妻同心，守城防禦+8','#e5b893','#2d3748','bandana','short','whip'],
+  ['gudasao','地陰星','顧大嫂','母大蟲','disha','liangshan',80,72,65,68,74,78,'母大蟲威風','凶悍潑辣，大牢劫獄必成功','#e6ba95','#c53030','flower','none','blade'],
+  ['zhangqing_veg','地刑星','張青','菜園子','disha','liangshan',70,68,72,64,68,66,'菜園種菜','每回合穩定賣菜進帳180兩','#cfa17c','#2f855a','hat','short','spade'],
+  ['sunerniang','地壯星','孫二娘','母夜叉','disha','liangshan',78,76,74,60,72,74,'十字坡人肉包','己方客棧過路費+25%','#fae0c8','#2f855a','flower','none','blade'],
+  ['wangdingliu','地劣星','王定六','活閃婆','disha','liangshan',65,74,76,62,66,62,'活閃婆跑堂','飛毛腿跑堂，擲骰常多走1步','#f1d0b2','#d69e2e','bandana','none','scroll'],
+  ['yubaosi','地健星','郁保四','險道神','disha','liangshan',75,50,62,48,74,78,'扛帥字旗','巨無霸舉旗，全隊駐守城防+6','#b88260','#9b2c2c','wild','full','flag'],
+  ['baisheng','地耗星','白勝','白日鼠','disha','liangshan',52,74,55,42,62,54,'蒙汗藥酒','生辰綱關卡必勝並反賺300兩','#d8b896','#744210','hat','goatee','gourd'],
+  ['shiqian','地賊星','時遷','鼓上蚤','disha','liangshan',62,84,55,40,60,64,'鼓上蚤偷雞','路過對手城池時偷取150兩','#cfa886','#1a202c','ninja','none','chicken'],
+  ['duanjingzhu','地狗星','段景住','金毛犬','disha','liangshan',60,68,66,52,64,62,'盜馬尋駿','買馬趕路，擲骰移動步數+1','#e8c3a3','#d69e2e','blondhair','redbeard','whip'],
+
+  // --- 20 朝廷反派、皇室與江湖關鍵人物 ---
+  ['gaoqiu','朝廷太尉','高俅','蹴鞠太尉','court','court',40,88,50,97,86,62,'太尉權勢','起始資金11,500兩，過起點多領300兩貪污款','#f3d5b8','#c53030','official','goatee','ball'],
+  ['caijing','當朝太師','蔡京','生辰綱大戶','court','court',25,90,55,98,88,54,'生辰綱大戶','起始資金11,500兩，高級城池過路費+20%','#f7dec6','#6b46c1','official','long','gold'],
+  ['tongguan','樞密使','童貫','監軍太監','court','court',68,84,45,95,90,78,'監軍調兵','政治95免疫大牢，守城防禦+10','#fae3ce','#c53030','official','none','sword'],
+  ['yangjian','殿前太尉','楊戩','加稅太尉','court','court',30,86,48,94,84,58,'加稅聖旨','己方所有城池過路費額外+15%','#f5d7b9','#805ad5','official','none','scroll'],
+  ['songhuizong','大宋天子','宋徽宗','瘦金體皇帝','court','court',20,85,92,75,85,50,'天子御賜','起始資金11,500兩，高魅力交涉免租常成功','#fff0e0','#ecc94b','emperor','short','brush'],
+  ['gaoyanei','太尉義子','高衙內','花花太歲','court','court',35,45,30,85,52,44,'衙內橫行','仗著乾爹高俅，買地硬砍價85折','#f6d9be','#3182ce','crown','none','fan'],
+  ['luqian','禁軍虞候','陸謙','火燒草料場','court','court',62,76,35,78,66,64,'暗箭放火','施放火攻/破壞計謀卡效果加倍','#e2b58e','#2c5282','official','goatee','torch'],
+  ['liangzhongshu','大名留守','梁中書','生辰綱冤大頭','court','court',40,75,62,88,78,60,'大名府留守','在河北中原分區買地打8折','#f1d0b2','#c53030','official','short','gold'],
+  ['ximenqing','陽穀豪商','西門慶','生藥鋪大官人','court','court',68,74,82,80,70,66,'陽穀豪商','商業嗅覺靈敏，過路費收益+15%','#fae0c8','#b7791f','crown','none','fan'],
+  ['zhengtu','惡霸屠戶','鎮關西','鄭屠','court','court',76,42,32,55,58,72,'霸道肉鋪','強買強賣，踩他城池需多付150兩切肉費','#d98468','#744210','bandana','full','blade'],
+  ['jiangmenshen','快活林惡霸','蔣門神','玉環步','court','court',86,48,45,50,62,76,'玉環步鴛鴦腿','單挑武力+6，但遇武松直接投降','#cfa07a','#edf2f7','bald','full','fist'],
+  ['panjinlian','紫石街名角','潘金蓮','簾內佳人','court','court',20,72,94,55,56,42,'簾內風情','魅力94極高，路過男性城主高機率免租','#fff2e6','#ed64a6','hairpin','none','bamboo'],
+  ['lishishi','東京花魁','李師師','汴梁第一名妓','court','court',15,86,99,85,78,45,'傾國傾城','全場最高魅力99，幾乎免付一切過路費','#fff5eb','#d53f8c','hairpin','none','pipa'],
+  ['yanpoxi','鄆城外室','閻婆惜','招文袋殺手','court','court',18,68,84,60,55,40,'招文袋勒索','路過對手時可向對方索要180兩封口費','#fae3ce','#38a169','hairpin','none','scroll'],
+  ['wudalang','陽穀炊餅王','武大郎','三寸丁穀樹皮','court','court',15,48,65,40,42,35,'炊餅連鎖店','每回合穩定賣炊餅進帳280兩，絕不破產','#e5b893','#744210','hat','none','bun'],
+  ['wangpo','紫石街媒婆','王婆','挨光計軍師','court','court',22,84,40,68,64,46,'牽線說媒','招募副將與交涉時獲得額外優惠','#d8b896','#805ad5','flower','none','teapot'],
+  ['sutaishou','朝廷清流','宿太尉','和平詔書','court','court',35,86,88,92,84,58,'和平詔書','政治92免入獄，和平交涉魅力+12','#f3d5b8','#c53030','official','long','tablet'],
+  ['zhangshuye','濟州太守','張叔夜','儒將名臣','court','court',82,90,86,90,92,86,'儒將治軍','文武雙全，駐守與守城防禦+12','#ecc5a1','#2b6cb0','official','long','scroll'],
+  ['hanshizhong','大宋名將','韓世忠','精銳鐵騎','court','court',94,86,90,84,93,91,'精銳鐵騎','攻城戰力+10，單挑勝率極高','#e8be9a','#cbd5e0','helmet','short','spear'],
+  ['fangla','江南明教','方臘','聖公教主','court','court',88,86,90,92,94,85,'江南明教','江南東南分區城池過路費+25%','#d99b72','#6b46c1','emperor','full','sword']
+];
+
+const CHARACTERS = RAW_CHARACTERS.map(r => ({
+  id: r[0],
+  star: r[1],
+  name: r[2],
+  title: r[3],
+  faction: r[4],
+  camp: r[5],
+  str: r[6],
+  int: r[7],
+  cha: r[8],
+  pol: r[9],
+  cmd: r[10], // 統御力
+  def: r[11], // 防禦力
+  skillName: r[12],
+  skillDesc: r[13],
+  skin: r[14],
+  cloth: r[15],
+  headgear: r[16],
+  beard: r[17],
+  weapon: r[18]
+}));
+
+function renderSixStatsGrid(s, compact = false, maxRef = 100) {
+  const items = [
+    { label: '武力', short: '武', val: s.str, color: '#b92b27' },
+    { label: '智力', short: '智', val: s.int, color: '#2b6cb0' },
+    { label: '魅力', short: '魅', val: s.cha, color: '#b83280' },
+    { label: '政治', short: '政', val: s.pol, color: '#c68b17' },
+    { label: '統御', short: '統', val: s.cmd, color: '#2d6a4f' },
+    { label: '防禦', short: '防', val: s.def, color: '#4a5568' }
+  ];
+  const dynamicMax = Math.max(maxRef, ...items.map(i => i.val));
+  const rowGap = compact ? 'gap-y-1 gap-x-2' : 'gap-y-1.5 gap-x-3';
+  const textSz = compact ? 'text-[10px]' : 'text-[11px]';
+
+  return `
+    <div class="grid grid-cols-2 ${rowGap} bg-[#f5ebd6] border border-[#d6c29c] rounded-lg px-2 py-1.5 w-full">
+      ${items.map(it => {
+        const pct = Math.min(100, Math.max(6, Math.round((it.val / dynamicMax) * 100)));
+        return `
+          <div class="flex items-center gap-1.5 ${textSz} leading-none" title="${it.label}: ${it.val}">
+            <span class="font-bold text-[#231d18] w-3.5 shrink-0">${it.short}</span>
+            <div class="stat-bar-track">
+              <div class="stat-bar-fill" style="width:${pct}%;background-color:${it.color};"></div>
+            </div>
+            <span class="font-black text-[#231d18] w-6 text-right shrink-0">${it.val}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+/**
+ * 動態產生 128 位角色獨立不重複的 Q 版水墨 SVG 頭像
+ */
+function renderCharacterSVG(char, size = 56) {
+  if (!char) return '';
+  let hash = 0;
+  for (let i = 0; i < char.id.length; i++) {
+    hash = ((hash << 5) - hash) + char.id.charCodeAt(i);
+    hash |= 0;
+  }
+  const absH = Math.abs(hash);
+  const bgColors = ['#f5e6c8', '#e6d7b9', '#ebd9b8', '#f0dec0', '#e3cfb0'];
+  const bg = bgColors[absH % bgColors.length];
+  const isFemale = ['husanniang','gudasao','sunerniang','panjinlian','lishishi','yanpoxi','wangpo'].includes(char.id);
+  const isDwarf = char.id === 'wudalang' || char.id === 'wangying';
+
+  let headSvg = '';
+  if (char.headgear === 'official') {
+    headSvg = `<rect x="26" y="12" width="48" height="16" rx="4" fill="#1a202c" stroke="#000" stroke-width="2.5"/>
+               <rect x="8" y="20" width="84" height="5" rx="2" fill="#1a202c" stroke="#000" stroke-width="2"/>`;
+  } else if (char.headgear === 'emperor') {
+    headSvg = `<rect x="24" y="10" width="52" height="18" rx="3" fill="#d69e2e" stroke="#000" stroke-width="2.5"/>
+               <line x1="20" y1="12" x2="80" y2="12" stroke="#b92b27" stroke-width="4"/>`;
+  } else if (char.headgear === 'crown') {
+    headSvg = `<polygon points="32,26 40,10 50,18 60,10 68,26" fill="#ecc94b" stroke="#000" stroke-width="2.5"/>`;
+  } else if (char.headgear === 'feather') {
+    headSvg = `<polygon points="32,26 40,12 50,18 60,12 68,26" fill="#ecc94b" stroke="#000" stroke-width="2"/>
+               <path d="M36,14 Q18,2 14,22" fill="none" stroke="#c53030" stroke-width="3" stroke-linecap="round"/>
+               <path d="M64,14 Q82,2 86,22" fill="none" stroke="#c53030" stroke-width="3" stroke-linecap="round"/>`;
+  } else if (char.headgear === 'helmet') {
+    headSvg = `<path d="M24,34 C24,12 76,12 76,34 Z" fill="#a0aec0" stroke="#000" stroke-width="2.5"/>
+               <circle cx="50" cy="11" r="4" fill="#c53030" stroke="#000" stroke-width="1.5"/>`;
+  } else if (char.headgear === 'taoist' || char.headgear === 'scholar') {
+    headSvg = `<rect x="28" y="12" width="44" height="18" rx="6" fill="#2b6cb0" stroke="#000" stroke-width="2.5"/>
+               <circle cx="50" cy="21" r="4" fill="#f7dca8"/>`;
+  } else if (char.headgear === 'bald') {
+    headSvg = `<circle cx="42" cy="22" r="1.5" fill="#718096"/><circle cx="50" cy="20" r="1.5" fill="#718096"/><circle cx="58" cy="22" r="1.5" fill="#718096"/>`;
+  } else if (char.headgear === 'hat' || char.headgear === 'furhat') {
+    headSvg = `<ellipse cx="50" cy="24" rx="34" ry="8" fill="${char.headgear === 'furhat' ? '#744210' : '#d69e2e'}" stroke="#000" stroke-width="2.5"/>
+               <path d="M32,24 C32,12 68,12 68,24 Z" fill="${char.headgear === 'furhat' ? '#975a16' : '#ecc94b'}" stroke="#000" stroke-width="2"/>`;
+  } else if (char.headgear === 'hairpin' || char.headgear === 'flower') {
+    headSvg = `<path d="M24,38 C24,14 76,14 76,38" fill="#1a202c" stroke="#000" stroke-width="2.5"/>
+               <circle cx="72" cy="24" r="7" fill="#e53e3e" stroke="#000" stroke-width="2"/>`;
+  } else if (char.headgear === 'ninja') {
+    headSvg = `<path d="M24,36 C24,14 76,14 76,36 Z" fill="#1a202c" stroke="#000" stroke-width="2.5"/>
+               <rect x="24" y="46" width="52" height="18" rx="6" fill="#2d3748" stroke="#000" stroke-width="2"/>`;
+  } else {
+    const bandColor = char.headgear === 'redhair' ? '#c53030' : (char.headgear === 'blondhair' ? '#ecc94b' : '#231d18');
+    headSvg = `<path d="M24,36 C24,14 76,14 76,36" fill="${bandColor}" stroke="#000" stroke-width="2.5"/>
+               <rect x="24" y="27" width="52" height="6" rx="2" fill="#b92b27" stroke="#000" stroke-width="1.5"/>`;
+  }
+
+  let beardSvg = '';
+  if (char.beard === 'long') {
+    beardSvg = `<path d="M36,56 Q50,86 64,56" fill="none" stroke="#1a202c" stroke-width="4" stroke-linecap="round"/>`;
+  } else if (char.beard === 'full' || char.beard === 'redbeard' || char.beard === 'purplebeard') {
+    const bCol = char.beard === 'redbeard' ? '#c53030' : (char.beard === 'purplebeard' ? '#6b46c1' : '#1a202c');
+    beardSvg = `<path d="M28,46 C26,68 74,68 72,46 C64,56 36,56 28,46 Z" fill="${bCol}" stroke="#000" stroke-width="1.5"/>`;
+  } else if (char.beard === 'goatee') {
+    beardSvg = `<path d="M40,53 Q50,49 60,53 M47,58 L50,68 L53,58" fill="none" stroke="#1a202c" stroke-width="2.5" stroke-linecap="round"/>`;
+  } else if (char.beard === 'short') {
+    beardSvg = `<path d="M41,54 Q50,51 59,54" fill="none" stroke="#1a202c" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
+
+  const weaponEmojiMap = {
+    abacus:'🧮', spear:'🔱', fan:'🪶', sword:'⚔️', halberd:'🪓', mace:'🔨', whip:'⛓️',
+    bow:'🏹', tablet:'📜', dagger:'🗡️', blade:'🔪', staff:'🦯', stone:'🪨', axe:'🪓',
+    scroll:'📜', oar:'🚣', trident:'🔱', flute:'🪈', cannon:'💣', seal:'💮', gourd:'🍶',
+    hammer:'🔨', spade:'⛏️', fist:'👊', flag:'🚩', chicken:'🍗', ball:'⚽', gold:'💰',
+    brush:'🖌️', torch:'🔥', bamboo:'🎋', pipa:'🎸', bun:'🥯', teapot:'🫖', scissors:'✂️'
+  };
+  const wIcon = weaponEmojiMap[char.weapon] || '⚔️';
+
+  return `
+    <div class="relative inline-flex items-center justify-center rounded-xl border-2 border-[#231d18] overflow-hidden shadow-sm shrink-0"
+         style="width:${size}px;height:${size}px;background:${bg};">
+      <svg viewBox="0 0 100 100" class="w-full h-full">
+        <path d="M18,98 C18,70 82,70 82,98 Z" fill="${char.cloth}" stroke="#1a202c" stroke-width="3"/>
+        <path d="M42,72 L50,86 L58,72" fill="#fdf8ee" stroke="#1a202c" stroke-width="2"/>
+        <circle cx="50" cy="${isDwarf ? 48 : 44}" r="${isDwarf ? 22 : 24}" fill="${char.skin}" stroke="#1a202c" stroke-width="3"/>
+        ${char.id === 'yangzhi' ? `<circle cx="38" cy="46" r="6" fill="#2b6cb0" opacity="0.55"/>` : ''}
+        ${char.headgear === 'glasses'
+          ? `<circle cx="41" cy="43" r="6" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="59" cy="43" r="6" fill="#fff" stroke="#000" stroke-width="2"/><line x1="47" y1="43" x2="53" y2="43" stroke="#000" stroke-width="2"/>`
+          : `<circle cx="41" cy="43" r="3" fill="#1a202c"/><circle cx="59" cy="43" r="3" fill="#1a202c"/>
+             <path d="M35,37 L46,39 M65,37 L54,39" stroke="#1a202c" stroke-width="2.5" stroke-linecap="round"/>`
+        }
+        ${isFemale ? `<circle cx="35" cy="49" r="3.5" fill="#f687b3" opacity="0.7"/><circle cx="65" cy="49" r="3.5" fill="#f687b3" opacity="0.7"/>` : ''}
+        <path d="M44,53 Q50,${char.str > 85 ? 50 : 58} 56,53" fill="none" stroke="#1a202c" stroke-width="2.5" stroke-linecap="round"/>
+        ${beardSvg}
+        ${headSvg}
+      </svg>
+      <span class="absolute bottom-0 right-0.5 text-[11px] leading-none drop-shadow">${wIcon}</span>
+    </div>
+  `;
+}
+
+/**
+ * ============================================================================
+ * 二、 北宋全國 40 格環狀棋盤資料（地價 1,300～2,000 兩）
+ * ============================================================================
+ */
+const BOARD_TILES = [
+  { id:0,  name:'東京開封府', region:'京畿腹地', color:'#b92b27', type:'start',   price:2000, desc:'大宋皇都起點！經過或停留領取 1,200 兩朝廷俸祿（京師地價 2,000 兩）。' },
+  { id:1,  name:'樊樓酒肆',   region:'京畿腹地', color:'#b92b27', type:'city',    price:1800, desc:'汴梁第一豪華大酒樓，宋徽宗與李師師常來打卡！升級費半價。' },
+  { id:2,  name:'江湖機會',   region:'京畿腹地', color:'#d69e2e', type:'chance',  desc:'抽取一張無厘頭爆笑【江湖機會卡】！' },
+  { id:3,  name:'鄭州',       region:'京畿腹地', color:'#b92b27', type:'city',    price:1350, desc:'中原交通要道，南來北往商旅雲集。' },
+  { id:4,  name:'石碣村渡口', region:'京畿腹地', color:'#3182ce', type:'special', desc:'阮氏三雄故里！經過免費划船吃魚喝烈酒，隨機撿到 350 兩私房錢！' },
+  { id:5,  name:'濟州府',     region:'山東水泊', color:'#2f855a', type:'city',    price:1650, desc:'管轄梁山泊的州府，太守天天寫奏摺喊救命。' },
+  { id:6,  name:'鄆城縣',     region:'山東水泊', color:'#2f855a', type:'city',    price:1450, desc:'宋江當押司的老家，縣衙門口天天貼滿尋人啟事。' },
+  { id:7,  name:'水滸命運',   region:'山東水泊', color:'#805ad5', type:'fate',    desc:'抽取一張世事難料的【爆笑命運卡】！' },
+  { id:8,  name:'梁山泊總寨', region:'山東水泊', color:'#2f855a', type:'city',    price:2000, desc:'替天行道大本營！八百里水泊易守難攻，地價高達 2,000 兩！' },
+  { id:9,  name:'景陽岡',     region:'山東水泊', color:'#dd6b20', type:'special', desc:'三碗不過岡！遇見一隻穿著老虎皮的工讀生，武力高者揍飛領賞 500 兩！' },
+  { id:10, name:'大名府',     region:'河北中原', color:'#2b6cb0', type:'city',    price:1950, desc:'河北陪都重鎮，盧俊義豪宅與梁中書生辰綱發源地！' },
+  { id:11, name:'黃泥岡',     region:'河北中原', color:'#2b6cb0', type:'city',    price:1300, desc:'白勝賣蒙汗藥酒的著名觀光景點，喝一口睡三天！' },
+  { id:12, name:'江湖機會',   region:'河北中原', color:'#d69e2e', type:'chance',  desc:'抽取一張無厘頭爆笑【江湖機會卡】！' },
+  { id:13, name:'滄州',       region:'河北中原', color:'#2b6cb0', type:'city',    price:1400, desc:'柴進橫海郡莊園與林沖風雪山神廟所在地。' },
+  { id:14, name:'刺配大牢',   region:'河北中原', color:'#4a5568', type:'jail',    desc:'開封府大牢！被抓進來需停賽 1 回合（政治≥92免罰）。' },
+  { id:15, name:'衛州',       region:'河北中原', color:'#2b6cb0', type:'city',    price:1300, desc:'華北兵家必爭之地，城牆上寫滿好漢塗鴉。' },
+  { id:16, name:'真定府',     region:'河北中原', color:'#2b6cb0', type:'city',    price:1550, desc:'河北軍事重鎮，糧草充足。' },
+  { id:17, name:'水滸命運',   region:'河北中原', color:'#805ad5', type:'fate',    desc:'抽取一張世事難料的【爆笑命運卡】！' },
+  { id:18, name:'河間府',     region:'河北中原', color:'#2b6cb0', type:'city',    price:1450, desc:'水網縱橫的富庶州府。' },
+  { id:19, name:'祝家莊',     region:'河北中原', color:'#2b6cb0', type:'city',    price:1600, desc:'獨龍岡三莊之首，盤陀路迷宮連導航都會迷路！' },
+  { id:20, name:'江州',       region:'淮南江淮', color:'#c05621', type:'city',    price:1600, desc:'宋江在潯陽樓喝醉題反詩的地方，墨水賣得特別好！' },
+  { id:21, name:'潯陽江口',   region:'淮南江淮', color:'#c05621', type:'city',    price:1350, desc:'張橫「板刀麵還是餛飩」水上觀光渡輪碼頭！' },
+  { id:22, name:'江湖機會',   region:'淮南江淮', color:'#d69e2e', type:'chance',  desc:'抽取一張無厘頭爆笑【江湖機會卡】！' },
+  { id:23, name:'楚州',       region:'淮南江淮', color:'#c05621', type:'city',    price:1450, desc:'大運河漕運樞紐，商船往來絡繹不絕。' },
+  { id:24, name:'生辰綱關卡', region:'淮南江淮', color:'#d69e2e', type:'special', desc:'巧遇蔡京十萬貫生辰綱車隊！智力或武力≥80直接劫走 600 兩！' },
+  { id:25, name:'揚州',       region:'淮南江淮', color:'#c05621', type:'city',    price:1750, desc:'煙花三月下揚州，江南第一繁華銷金窟！' },
+  { id:26, name:'潤州',       region:'淮南江淮', color:'#c05621', type:'city',    price:1500, desc:'長江與運河交會要衝，風景秀麗。' },
+  { id:27, name:'水滸命運',   region:'淮南江淮', color:'#805ad5', type:'fate',    desc:'抽取一張世事難料的【爆笑命運卡】！' },
+  { id:28, name:'壽州',       region:'淮南江淮', color:'#c05621', type:'city',    price:1400, desc:'淮河重鎮，盛產豆腐與八卦消息。' },
+  { id:29, name:'曾頭市',     region:'淮南江淮', color:'#c05621', type:'city',    price:1550, desc:'史文恭與曾家五虎據點，照夜玉獅子寶馬產地。' },
+  { id:30, name:'杭州',       region:'江南東南', color:'#6b46c1', type:'city',    price:1900, desc:'人間天堂臨安府，西湖美景與方臘行宮所在！' },
+  { id:31, name:'蘇州',       region:'江南東南', color:'#6b46c1', type:'city',    price:1750, desc:'姑蘇城外寒山寺，絲綢與園林名滿天下。' },
+  { id:32, name:'江湖機會',   region:'江南東南', color:'#d69e2e', type:'chance',  desc:'抽取一張無厘頭爆笑【江湖機會卡】！' },
+  { id:33, name:'睦州',       region:'江南東南', color:'#6b46c1', type:'city',    price:1400, desc:'清溪縣幫源洞山險水深，易守難攻。' },
+  { id:34, name:'太湖水寨',   region:'江南東南', color:'#3182ce', type:'special', desc:'太湖四傑招待大閘蟹宴！免費招募 1 位在野好漢入夥！' },
+  { id:35, name:'越州',       region:'江南東南', color:'#6b46c1', type:'city',    price:1550, desc:'紹興黃酒之鄉，好漢路過都想扛兩罈走。' },
+  { id:36, name:'京兆府長安', region:'西北關中', color:'#975a16', type:'city',    price:1850, desc:'千年古都長安城，西軍精銳駐紮重地。' },
+  { id:37, name:'水滸命運',   region:'西北關中', color:'#805ad5', type:'fate',    desc:'抽取一張世事難料的【爆笑命運卡】！' },
+  { id:38, name:'延安府',     region:'西北關中', color:'#975a16', type:'city',    price:1500, desc:'老種經略相公鎮守邊關，魯智深曾經在此當提轄。' },
+  { id:39, name:'青州',       region:'西北關中', color:'#975a16', type:'city',    price:1550, desc:'三山聚義打青州，連接山東與京畿的東方重鎮。' }
+];
+
+BOARD_TILES.forEach(t => {
+  t.owner = null;
+  t.level = 0;
+  t.garrison = [];
+});
+
+/**
+ * ============================================================================
+ * 三、 36 張無厘頭爆笑卡片（計謀卡12 + 機會卡12 + 命運卡12）
+ * ============================================================================
+ */
+const SCHEME_CARDS = [
+  { id:'s1',  name:'宋江苦瓜臉情緒勒索', action:'steal_gold',     desc:'跪在首富對手面前一把鼻涕一把眼淚哭窮，強行勒索 350 兩精神撫慰金！' },
+  { id:'s2',  name:'高俅蹴鞠烏龍大腳',   action:'teleport_start', desc:'一腳把皮球踢進自家大門，順勢滾回東京開封府領取 650 兩安家費！' },
+  { id:'s3',  name:'黑旋風無差別砍樹',   action:'damage_gold',    desc:'李逵拎著雙斧亂砍一通，嚇得首富對手丟下 350 兩醫藥費落荒而逃！' },
+  { id:'s4',  name:'柴進丹書鐵券隱身術', action:'free_pass',      desc:'高舉免死金牌大搖大擺走過敵城，下次踩中他人城池完全免付過路費！' },
+  { id:'s5',  name:'魯智深醉酒拆遷隊',   action:'burn_building',  desc:'花和尚喝醉把對手城池的門樓當成垂楊柳連根拔起，敵城建築降 1 級！' },
+  { id:'s6',  name:'武大郎炊餅強制直銷', action:'all_pay_me',     desc:'挨家挨戶推銷熱騰騰炊餅，所有對手被迫買單各付你 220 兩！' },
+  { id:'s7',  name:'燕青汴梁開直播打賞', action:'gain_gold_450',  desc:'浪子燕青吹竹笛秀肌肉，榜一大哥狂刷火箭直接打賞 450 兩！' },
+  { id:'s8',  name:'潘金蓮開窗竹竿暴擊', action:'stun_rival',     desc:'推窗戶手滑竹竿精準砸中首富對手腦門，獲賠 300 兩醫療費！' },
+  { id:'s9',  name:'時遷半夜順手牽肥雞', action:'steal_card',     desc:'鼓上蚤飛簷走壁摸進對手營帳，順手牽走 1 張手牌與 200 兩私房錢！' },
+  { id:'s10', name:'吳用鵝毛扇裝神弄鬼', action:'draw_two',       desc:'軍師搖扇掐指一算「天機不可洩露」，憑空摸出 2 張計謀卡！' },
+  { id:'s11', name:'戴宗貼滿盜版甲馬符', action:'extra_steps',    desc:'雙腿貼滿四張拼多多買的甲馬符，無視限速額外狂奔 6 步！' },
+  { id:'s12', name:'孫二娘十字坡特調奶茶', action:'steal_gold',   desc:'請首富對手喝一杯加了蒙汗藥的珍珠奶茶，趁對方睡著摸走 350 兩！' }
+];
+
+const CHANCE_CARDS = [
+  { id:'c1',  title:'武松打到布偶裝老虎', desc:'景陽岡抓到的老虎拉鍊沒拉好，原來是縣衙臨時工，獲封口費 500 兩！', effect: p => changeGold(p, 500) },
+  { id:'c2',  title:'晁蓋深夜外送金元寶', desc:'託塔天王派人送來一箱黃金，附紙條寫著「兄弟拿去買奶茶」，獲得 450 兩！', effect: p => changeGold(p, 450) },
+  { id:'c3',  title:'李師師御賜簽名琵琶', desc:'東京花魁把簽名琵琶拿去拍賣行競標，成交價分紅 550 兩！', effect: p => changeGold(p, 550) },
+  { id:'c4',  title:'凌振試射轟天雷炸魚', desc:'一砲轟進梁山泊炸出三百斤大鯉魚，賣魚賺進 400 兩！', effect: p => changeGold(p, 400) },
+  { id:'c5',  title:'好漢慕名連夜來投靠', desc:'一位在野好漢覺得你長得特別帥，自帶乾糧免費加入成為副將！', effect: p => recruitRandomDeputy(p, true) },
+  { id:'c6',  title:'宋徽宗瘦金體真跡拍賣', desc:'在舊書攤撿到皇帝隨手寫的購物清單，轉賣給收藏家賺進 600 兩！', effect: p => changeGold(p, 600) },
+  { id:'c7',  title:'朱貴酒店推出買一送一', desc:'梁山情報站週年慶，免費獲贈 2 張錦囊計謀卡！', effect: p => { giveRandomSchemeCard(p); giveRandomSchemeCard(p); } },
+  { id:'c8',  title:'安道全神醫義診送補藥', desc:'喝下十全大補湯精神百倍，獲得 350 兩補貼與 1 張計謀卡！', effect: p => { changeGold(p, 350); giveRandomSchemeCard(p); } },
+  { id:'c9',  title:'張順水下撈到泰坦尼克', desc:'浪裡白條潛水摸到前朝沉船寶箱，獲得 550 兩！', effect: p => changeGold(p, 550) },
+  { id:'c10', title:'快活林酒樓榮獲米其林', desc:'評審團給出三星好評，所有城主發紅包慶祝，你進帳 450 兩！', effect: p => changeGold(p, 450) },
+  { id:'c11', title:'蕭讓高仿聖旨領雙薪', desc:'聖手書生模仿蔡京筆跡批了張條子，去戶部順利領走 500 兩！', effect: p => changeGold(p, 500) },
+  { id:'c12', title:'段景住牽來一匹汗血寶馬', desc:'騎上寶馬日行千里，直接獲得 300 兩盤纏！', effect: p => changeGold(p, 300) }
+];
+
+const FATE_CARDS = [
+  { id:'f1',  title:'高俅看你不順眼開罰單', desc:'理由是「左腳先踏進北宋領土」，無奈繳納 350 兩罰款！', effect: p => changeGold(p, -350) },
+  { id:'f2',  title:'誤食孫二娘過期人肉包', desc:'上吐下瀉狂奔茅房，支付 300 兩腸胃炎醫藥費！', effect: p => changeGold(p, -300) },
+  { id:'f3',  title:'王英在街上搭訕被暴打', desc:'矮腳虎調戲路人反被一頓胖揍，你身為老大幫忙賠了 320 兩！', effect: p => changeGold(p, -320) },
+  { id:'f4',  title:'李逵賭輸錢把桌子劈了', desc:'黑旋風輸不起掀翻賭桌，賠給老闆 380 兩紅木桌修理費！', effect: p => changeGold(p, -380) },
+  { id:'f5',  title:'閻婆惜翻出你的私房錢', desc:'招文袋裡的秘密全被看光，忍痛交出 350 兩封口費！', effect: p => changeGold(p, -350) },
+  { id:'f6',  title:'高衙內當街碰瓷摔倒', desc:'明明離他十公尺遠卻喊肋骨斷了，被訛走 400 兩醫藥費！', effect: p => changeGold(p, -400) },
+  { id:'f7',  title:'梁山聚義廳屋頂漏水', desc:'連日暴雨全寨撐傘開會，眾頭領均攤每人出 280 兩修屋頂！', effect: p => changeGold(p, -280) },
+  { id:'f8',  title:'遭陸謙打小報告刺配大牢', desc:'奸人陷害被官差押送開封府大牢（政治≥92可直接擺平免罰）！', effect: p => sendToJail(p) },
+  { id:'f9',  title:'時遷偷雞被抓交保釋金', desc:'半夜偷雞觸動警報器，花費 260 兩把人從雞籠裡贖出來！', effect: p => changeGold(p, -260) },
+  { id:'f10', title:'買到周通代言的假大力丸', desc:'吃完不但沒力氣還拉肚子，白白損失 250 兩智商稅！', effect: p => changeGold(p, -250) },
+  { id:'f11', title:'九天玄女夢中發錯紅包', desc:'神仙操作失誤把功德金轉進你帳戶，意外撿到 450 兩！', effect: p => changeGold(p, 450) },
+  { id:'f12', title:'宿太尉路過發放新年紅包', desc:'朝廷清流賞識你的英雄氣概，當場贈送 400 兩慰問金！', effect: p => changeGold(p, 400) }
+];
+
+/**
+ * ============================================================================
+ * 四、 全局遊戲狀態、本地存檔與開局選角控制
+ * ============================================================================
+ */
+let selectedSlots = [
+  { charId: 'songjiang', isAI: false },
+  { charId: 'gaoqiu',    isAI: true },
+  { charId: 'wusong',    isAI: true },
+  { charId: 'husanniang',isAI: true }
+];
+let activeSlotIndex = 0;
+let currentFilter = 'all';
+
+const PLAYER_COLORS = ['#b92b27', '#2b6cb0', '#2f855a', '#b7791f'];
+const SLOT_NAMES = ['玩家一', '玩家二', '玩家三', '玩家四'];
+const SAVE_STORAGE_PREFIX = 'shuihu_monopoly_save_slot_';
+const memorySaveFallback = {};
+
+let gameState = {
+  players: [],
+  currentTurn: 0,
+  roundCount: 1,
+  winGoal: 25000,
+  isBusy: false,
+  hasRolled: false,
+  gameOver: false,
+  aiTimer: null
+};
+
+function clearPendingAITimer() {
+  if (gameState.aiTimer) {
+    clearTimeout(gameState.aiTimer);
+    gameState.aiTimer = null;
+  }
+}
+
+function getVisibleSlotCount() {
+  const val = document.getElementById('player-count-select').value;
+  return parseInt(val.split('-')[0], 10) || 2;
+}
+
+function updateActiveSlotBanner() {
+  const bannerText = document.getElementById('active-slot-status-text');
+  if (!bannerText) return;
+  const count = getVisibleSlotCount();
+  if (activeSlotIndex >= count) activeSlotIndex = 0;
+  const slot = selectedSlots[activeSlotIndex];
+  const char = CHARACTERS.find(c => c.id === slot.charId) || CHARACTERS[0];
+  bannerText.textContent = `目前正在為【${SLOT_NAMES[activeSlotIndex]}（${char.name}）】挑選主將 — 請點擊下方任一好漢卡片更換，或點擊上方切換其他玩家`;
+}
+
+function updatePlayerSlots() {
+  const modeVal = document.getElementById('player-count-select').value;
+  const [countStr, mode] = modeVal.split('-');
+  const count = parseInt(countStr, 10) || 2;
+
+  for (let i = 0; i < 4; i++) {
+    selectedSlots[i].isAI = (mode === 'pvp') ? false : (i > 0);
+  }
+  if (activeSlotIndex >= count) activeSlotIndex = 0;
+
+  renderPlayerSlots();
+  renderRosterCards(currentFilter);
+  updateActiveSlotBanner();
+}
+
+function renderPlayerSlots() {
+  const container = document.getElementById('player-slots-container');
+  const count = getVisibleSlotCount();
+  let html = '';
+
+  for (let i = 0; i < count; i++) {
+    const slot = selectedSlots[i];
+    const char = CHARACTERS.find(c => c.id === slot.charId) || CHARACTERS[i];
+    const isSelected = (i === activeSlotIndex);
+    const startMoney = ['lujunyi','chaijin','liying','caijing','gaoqiu','songhuizong'].includes(char.id) ? 11500 : 10000;
+
+    html += `
+      <div data-slot-idx="${i}"
+           class="slot-card ink-card rounded-xl p-3 cursor-pointer relative transition-all ${isSelected ? 'ring-4 ring-[#c68b17] bg-[#fff9eb]' : 'opacity-90 hover:opacity-100'}">
+        <div class="flex items-center justify-between border-b border-[#cbbba0] pb-1.5 mb-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full border border-black" style="background:${PLAYER_COLORS[i]}"></span>
+            <span class="font-bold text-sm text-[#231d18]">${SLOT_NAMES[i]}</span>
+            ${isSelected ? `<span class="text-[10px] bg-[#b92b27] text-white px-1.5 py-0.5 rounded font-bold">正在點將</span>` : ''}
+          </div>
+          <button type="button" data-action="toggle-ai" data-slot-idx="${i}"
+                  class="px-2 py-0.5 rounded text-[11px] font-bold border border-[#231d18] ${slot.isAI ? 'bg-[#2b6cb0] text-white' : 'bg-[#f7dca8] text-[#231d18]'} cursor-pointer">
+            ${slot.isAI ? '🤖 電腦AI' : '👤 真人玩家'}
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          ${renderCharacterSVG(char, 56)}
+          <div class="min-w-0 flex-1">
+            <div class="text-[10px] font-bold text-[#8c1d1a]">${char.star}・${char.title}</div>
+            <div class="font-title text-lg font-bold text-[#231d18] truncate">${char.name}</div>
+            <div class="text-[11px] text-[#52473c] font-bold">起始銀兩: ${startMoney.toLocaleString()}兩</div>
+          </div>
+        </div>
+
+        <div class="mt-1.5">
+          ${renderSixStatsGrid(char, true)}
+        </div>
+
+        <div class="mt-2 pt-1.5 border-t border-[#e2d2b5] flex items-center justify-between gap-1">
+          <span class="text-[10px] text-[#52473c] truncate flex-1" title="${char.skillDesc}">
+            <strong>【${char.skillName}】</strong>${char.skillDesc}
+          </span>
+          <button type="button" data-action="random-slot" data-slot-idx="${i}"
+                  class="shrink-0 px-2 py-0.5 rounded bg-[#e6d7b9] hover:bg-[#d6c29c] border border-[#8c7355] text-[10px] font-bold text-[#231d18] cursor-pointer">
+            🎲 隨機點將
+          </button>
+        </div>
+      </div>
+    `;
+  }
+  container.innerHTML = html;
+}
+
+function filterRoster(faction) {
+  currentFilter = faction;
+  document.querySelectorAll('#faction-tabs .tab-btn').forEach(btn => {
+    btn.className = btn.dataset.tab === faction
+      ? 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#231d18] text-[#f7dca8] cursor-pointer'
+      : 'tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-[#e6d7b9] text-[#231d18] hover:bg-[#d8c49e] cursor-pointer';
+  });
+  renderRosterCards(faction);
+}
+
+function renderRosterCards(faction) {
+  const grid = document.getElementById('roster-grid');
+  const keyword = (document.getElementById('roster-search').value || '').trim().toLowerCase();
+  const visibleCount = getVisibleSlotCount();
+
+  const chosenMap = {};
+  for (let i = 0; i < visibleCount; i++) {
+    chosenMap[selectedSlots[i].charId] = i;
+  }
+
+  const list = CHARACTERS.filter(c => {
+    const matchTab = faction === 'all' || c.faction === faction;
+    const matchSearch = !keyword ||
+      c.name.toLowerCase().includes(keyword) ||
+      c.title.toLowerCase().includes(keyword) ||
+      c.star.toLowerCase().includes(keyword) ||
+      c.skillName.toLowerCase().includes(keyword) ||
+      c.skillDesc.toLowerCase().includes(keyword);
+    return matchTab && matchSearch;
+  });
+
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm font-bold text-[#52473c]">查無符合「${keyword}」的好漢，請換個關鍵字試試！</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(c => {
+    const assignedSlot = chosenMap[c.id];
+    const isAssigned = assignedSlot !== undefined;
+
+    return `
+      <div data-char-id="${c.id}"
+           class="roster-card ink-card rounded-xl p-2 flex flex-col justify-between cursor-pointer relative ${isAssigned ? 'ring-2 ring-[#b92b27] bg-[#fff5e6]' : ''}">
+        ${isAssigned ? `
+          <div class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-black text-white shadow z-10"
+               style="background:${PLAYER_COLORS[assignedSlot]}">
+            已選為${SLOT_NAMES[assignedSlot]}
+          </div>
+        ` : ''}
+        <div class="flex items-center gap-2">
+          ${renderCharacterSVG(c, 46)}
+          <div class="min-w-0 flex-1">
+            <div class="text-[9px] font-bold text-[#8c1d1a] truncate">${c.star}・${c.title}</div>
+            <div class="font-title text-base font-bold text-[#231d18] truncate">${c.name}</div>
+          </div>
+        </div>
+        <div class="mt-1">
+          ${renderSixStatsGrid(c, true)}
+        </div>
+        <div class="mt-1.5 pt-1 border-t border-[#e2d2b5]">
+          <div class="text-[10px] text-[#3b3129] line-clamp-2 leading-tight min-h-[24px]" title="${c.skillDesc}">
+            <strong class="text-[#8c1d1a]">${c.skillName}：</strong>${c.skillDesc}
+          </div>
+          <button type="button" data-char-id="${c.id}"
+                  class="pick-char-btn mt-1 w-full py-1 rounded text-[11px] font-bold transition cursor-pointer ${isAssigned ? 'bg-[#8c1d1a] text-white' : 'bg-[#231d18] hover:bg-[#b92b27] text-[#f7dca8]'}">
+            ${isAssigned ? `✓ ${SLOT_NAMES[assignedSlot]}主將` : `選為${SLOT_NAMES[activeSlotIndex]}主將`}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function assignCharacterToActiveSlot(charId) {
+  const count = getVisibleSlotCount();
+  if (activeSlotIndex >= count) activeSlotIndex = 0;
+
+  let existingSlot = -1;
+  for (let i = 0; i < count; i++) {
+    if (selectedSlots[i].charId === charId) {
+      existingSlot = i;
+      break;
+    }
+  }
+
+  if (existingSlot !== -1 && existingSlot !== activeSlotIndex) {
+    const temp = selectedSlots[activeSlotIndex].charId;
+    selectedSlots[activeSlotIndex].charId = charId;
+    selectedSlots[existingSlot].charId = temp;
+  } else {
+    selectedSlots[activeSlotIndex].charId = charId;
+  }
+
+  const pickedChar = CHARACTERS.find(c => c.id === charId);
+  renderPlayerSlots();
+  renderRosterCards(currentFilter);
+  updateActiveSlotBanner();
+  if (pickedChar) {
+    showToast(`已指派【${pickedChar.title}・${pickedChar.name}】擔任${SLOT_NAMES[activeSlotIndex]}主將！`);
+  }
+}
+
+function randomizeSlotCharacter(slotIdx) {
+  const count = getVisibleSlotCount();
+  const used = new Set();
+  for (let i = 0; i < count; i++) {
+    if (i !== slotIdx) used.add(selectedSlots[i].charId);
+  }
+  const pool = CHARACTERS.filter(c => !used.has(c.id));
+  if (pool.length === 0) return;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  selectedSlots[slotIdx].charId = pick.id;
+  activeSlotIndex = slotIdx;
+  renderPlayerSlots();
+  renderRosterCards(currentFilter);
+  updateActiveSlotBanner();
+  showToast(`${SLOT_NAMES[slotIdx]}隨機點將：【${pick.title}・${pick.name}】出列！`);
+}
+
+function randomizeAllSlots() {
+  const count = getVisibleSlotCount();
+  const shuffled = [...CHARACTERS].sort(() => Math.random() - 0.5);
+  for (let i = 0; i < count; i++) {
+    selectedSlots[i].charId = shuffled[i].id;
+  }
+  renderPlayerSlots();
+  renderRosterCards(currentFilter);
+  updateActiveSlotBanner();
+  showToast('已為所有參戰諸侯隨機點將完畢！');
+}
+
+function initSetupScreen() {
+  setupOneClickInstallPWA();
+  document.getElementById('player-count-select').addEventListener('change', updatePlayerSlots);
+  document.getElementById('btn-start-game').addEventListener('click', startGame);
+  document.getElementById('btn-randomize-all').addEventListener('click', randomizeAllSlots);
+  document.getElementById('roster-search').addEventListener('input', () => renderRosterCards(currentFilter));
+  document.getElementById('btn-codex').addEventListener('click', openCodexModal);
+  document.getElementById('btn-restart').addEventListener('click', confirmRestart);
+  document.getElementById('btn-save-game').addEventListener('click', () => openSaveLoadModal('save'));
+  document.getElementById('btn-load-game').addEventListener('click', () => openSaveLoadModal('load'));
+  document.getElementById('btn-home-load').addEventListener('click', () => openSaveLoadModal('load'));
+  document.getElementById('btn-home-load-2').addEventListener('click', () => openSaveLoadModal('load'));
+  document.getElementById('btn-install-top').addEventListener('click', triggerOneClickInstall);
+  document.getElementById('btn-home-install').addEventListener('click', triggerOneClickInstall);
+  document.getElementById('eb-close-btn').addEventListener('click', dismissEventBroadcast);
+
+  document.getElementById('faction-tabs').addEventListener('click', (e) => {
+    const btn = e.target.closest('.tab-btn');
+    if (btn && btn.dataset.tab) {
+      filterRoster(btn.dataset.tab);
+    }
+  });
+
+  document.getElementById('player-slots-container').addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('[data-action="toggle-ai"]');
+    if (toggleBtn) {
+      e.stopPropagation();
+      const idx = parseInt(toggleBtn.dataset.slotIdx, 10);
+      selectedSlots[idx].isAI = !selectedSlots[idx].isAI;
+      renderPlayerSlots();
+      return;
+    }
+    const randBtn = e.target.closest('[data-action="random-slot"]');
+    if (randBtn) {
+      e.stopPropagation();
+      const idx = parseInt(randBtn.dataset.slotIdx, 10);
+      randomizeSlotCharacter(idx);
+      return;
+    }
+    const card = e.target.closest('.slot-card');
+    if (card) {
+      const idx = parseInt(card.dataset.slotIdx, 10);
+      activeSlotIndex = idx;
+      renderPlayerSlots();
+      renderRosterCards(currentFilter);
+      updateActiveSlotBanner();
+    }
+  });
+
+  document.getElementById('roster-grid').addEventListener('click', (e) => {
+    const targetEl = e.target.closest('[data-char-id]');
+    if (targetEl && targetEl.dataset.charId) {
+      assignCharacterToActiveSlot(targetEl.dataset.charId);
+    }
+  });
+
+  updatePlayerSlots();
+}
+
+/**
+ * ============================================================================
+ * 儲存記錄與讀取記錄系統（3 格本地存檔槽 + JSON 匯出／匯入）
+ * ============================================================================
+ */
+function readSaveSlotRaw(slotNum) {
+  const key = SAVE_STORAGE_PREFIX + slotNum;
+  try {
+    const str = window.localStorage.getItem(key);
+    if (str) return JSON.parse(str);
+  } catch (e) {}
+  return memorySaveFallback[key] || null;
+}
+
+function writeSaveSlotRaw(slotNum, dataObj) {
+  const key = SAVE_STORAGE_PREFIX + slotNum;
+  memorySaveFallback[key] = dataObj;
+  try {
+    window.localStorage.setItem(key, JSON.stringify(dataObj));
+  } catch (e) {}
+}
+
+function buildSerializableSaveData() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const timestamp = `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+  return {
+    version: 1,
+    savedAt: timestamp,
+    winGoal: gameState.winGoal,
+    currentTurn: gameState.currentTurn,
+    roundCount: gameState.roundCount || 1,
+    hasRolled: gameState.hasRolled,
+    gameOver: gameState.gameOver,
+    players: gameState.players.map(p => ({
+      id: p.id,
+      slotName: p.slotName,
+      charId: p.char.id,
+      isAI: p.isAI,
+      color: p.color,
+      gold: p.gold,
+      pos: p.pos,
+      jailTurns: p.jailTurns,
+      freePass: p.freePass,
+      bankrupt: p.bankrupt,
+      deputyIds: p.deputies.map(d => d.id),
+      handIds: p.hand.map(c => c.id)
+    })),
+    tiles: BOARD_TILES.map(t => ({
+      id: t.id,
+      owner: t.owner,
+      level: t.level,
+      garrisonIds: (t.garrison || []).map(g => g.id)
+    }))
+  };
+}
+
+function saveGameToSlot(slotNum) {
+  if (!gameState.players || gameState.players.length === 0) {
+    showToast('尚未開局，無法儲存記錄！');
+    return;
+  }
+  const payload = buildSerializableSaveData();
+  writeSaveSlotRaw(slotNum, payload);
+  showToast(`💾 已成功儲存至【存檔卷宗 ${slotNum}】！`);
+  openSaveLoadModal('save');
+}
+
+function applyLoadedSaveData(data) {
+  if (!data || !Array.isArray(data.players) || !Array.isArray(data.tiles) || data.players.length < 2) {
+    showToast('❌ 存檔格式錯誤或已損毀，無法讀取！');
+    return;
+  }
+
+  clearPendingAITimer();
+  dismissEventBroadcast();
+  closeModal();
+  window._activeDuel = null;
+  window._duelMoveLock = false;
+
+  gameState.winGoal = Number(data.winGoal) || 25000;
+  gameState.currentTurn = Math.min(data.players.length - 1, Math.max(0, Number(data.currentTurn) || 0));
+  gameState.roundCount = Number(data.roundCount) || 1;
+  gameState.hasRolled = Boolean(data.hasRolled);
+  gameState.gameOver = Boolean(data.gameOver);
+  gameState.isBusy = false;
+
+  gameState.players = data.players.map((sp, idx) => {
+    const mainChar = CHARACTERS.find(c => c.id === sp.charId) || CHARACTERS[idx];
+    const deputies = (sp.deputyIds || [])
+      .map(id => CHARACTERS.find(c => c.id === id))
+      .filter(Boolean);
+    const hand = (sp.handIds || [])
+      .map(id => SCHEME_CARDS.find(c => c.id === id))
+      .filter(Boolean)
+      .map(c => ({ ...c }));
+
+    return {
+      id: idx,
+      slotName: sp.slotName || SLOT_NAMES[idx] || `玩家${idx + 1}`,
+      char: mainChar,
+      isAI: Boolean(sp.isAI),
+      color: sp.color || PLAYER_COLORS[idx],
+      gold: Number(sp.gold) || 0,
+      pos: Math.min(BOARD_TILES.length - 1, Math.max(0, Number(sp.pos) || 0)),
+      jailTurns: Number(sp.jailTurns) || 0,
+      freePass: Boolean(sp.freePass),
+      bankrupt: Boolean(sp.bankrupt),
+      deputies,
+      hand
+    };
+  });
+
+  BOARD_TILES.forEach(t => {
+    t.owner = null;
+    t.level = 0;
+    t.garrison = [];
+  });
+
+  data.tiles.forEach(st => {
+    const tile = BOARD_TILES[st.id];
+    if (!tile) return;
+    if (st.owner !== null && st.owner !== undefined && gameState.players[st.owner] && !gameState.players[st.owner].bankrupt) {
+      tile.owner = st.owner;
+      tile.level = Math.min(3, Math.max(0, Number(st.level) || 0));
+      const ownerP = gameState.players[st.owner];
+      tile.garrison = (st.garrisonIds || [])
+        .map(gid => ownerP.deputies.find(d => d.id === gid) || CHARACTERS.find(c => c.id === gid))
+        .filter(Boolean)
+        .slice(0, 3);
+    }
+  });
+
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('game-screen').classList.remove('hidden');
+  document.getElementById('btn-restart').classList.remove('hidden');
+  document.getElementById('btn-save-game').classList.remove('hidden');
+  document.getElementById('btn-load-game').classList.remove('hidden');
+  document.getElementById('goal-badge').textContent = gameState.winGoal >= 900000
+    ? '目標: 淘汰所有對手'
+    : `目標: ${gameState.winGoal.toLocaleString()}兩`;
+
+  renderBoard();
+  updateAllUI();
+  const curP = gameState.players[gameState.currentTurn];
+  logMsg(`📂 成功讀取存檔進度（第 ${gameState.roundCount} 回合），輪到【${curP.char.name}】行動！`);
+  showToast(`📂 讀取記錄成功！目前第 ${gameState.roundCount} 回合`);
+
+  if (curP && curP.isAI && !gameState.gameOver) {
+    if (gameState.hasRolled) {
+      endTurn();
+    } else {
+      gameState.aiTimer = setTimeout(runAITurn, 900);
+    }
+  }
+}
+
+function loadGameFromSlot(slotNum) {
+  const data = readSaveSlotRaw(slotNum);
+  if (!data) {
+    showToast(`【存檔卷宗 ${slotNum}】目前是空的！`);
+    return;
+  }
+  applyLoadedSaveData(data);
+}
+
+function exportSaveFile() {
+  if (!gameState.players || gameState.players.length === 0) {
+    showToast('目前尚未進入戰局，無法匯出！');
+    return;
+  }
+  const payload = buildSerializableSaveData();
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `水滸大富翁存檔_第${payload.roundCount}回合.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('📤 已匯出 .json 存檔記錄檔案！');
+}
+
+function triggerImportSaveFile() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        applyLoadedSaveData(parsed);
+      } catch (err) {
+        showToast('❌ 檔案解析失敗，請確認是否為有效的存檔 .json 檔！');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function openSaveLoadModal(defaultTab = 'load') {
+  const inGame = !document.getElementById('game-screen').classList.contains('hidden') && gameState.players.length > 0;
+  const activeTab = (!inGame && defaultTab === 'save') ? 'load' : defaultTab;
+
+  const slotsHtml = [1, 2, 3].map(slotNum => {
+    const saved = readSaveSlotRaw(slotNum);
+    if (!saved) {
+      return `
+        <div class="ink-card rounded-xl p-3 flex items-center justify-between gap-2 opacity-85">
+          <div class="text-left">
+            <div class="font-bold text-sm text-[#52473c]">📜 存檔卷宗 ${slotNum}（空位）</div>
+            <div class="text-xs text-[#7a6b58]">尚未儲存任何北宋爭霸記錄</div>
+          </div>
+          <div class="flex gap-1.5">
+            ${inGame ? `
+              <button type="button" onclick="saveGameToSlot(${slotNum})" class="seal-btn px-3 py-1.5 rounded-lg text-xs font-bold">
+                💾 儲存至此格
+              </button>
+            ` : `
+              <span class="px-3 py-1.5 rounded-lg bg-[#e6d7b9] text-[#7a6b58] text-xs font-bold">無記錄</span>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    const summaryPlayers = saved.players.map(sp => {
+      const ch = CHARACTERS.find(c => c.id === sp.charId);
+      return `${ch ? ch.name : '好漢'}(${Number(sp.gold).toLocaleString()}兩)`;
+    }).join('、');
+
+    return `
+      <div class="ink-card rounded-xl p-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 bg-[#fffdf7]">
+        <div class="text-left min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold text-sm text-[#8c1d1a]">📜 存檔卷宗 ${slotNum}</span>
+            <span class="px-2 py-0.5 rounded bg-[#231d18] text-[#f7dca8] text-[10px] font-bold">第 ${saved.roundCount || 1} 回合</span>
+            <span class="text-[11px] text-[#52473c]">${saved.savedAt}</span>
+          </div>
+          <div class="text-xs text-[#231d18] font-bold mt-1 truncate" title="${summaryPlayers}">
+            群雄：${summaryPlayers}
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0 w-full sm:w-auto justify-end">
+          ${inGame ? `
+            <button type="button" onclick="saveGameToSlot(${slotNum})" class="seal-btn px-3 py-1.5 rounded-lg text-xs font-bold">
+              💾 覆蓋儲存
+            </button>
+          ` : ''}
+          <button type="button" onclick="loadGameFromSlot(${slotNum})" class="gold-btn px-3.5 py-1.5 rounded-lg text-xs font-bold">
+            📂 讀取記錄
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  openModal(`
+    <div>
+      <h3 class="font-title text-2xl text-[#8c1d1a] text-center border-b-2 border-[#cbbba0] pb-2 mb-3">
+        ${activeTab === 'save' ? '💾 水滸錄・儲存遊戲記錄' : '📂 水滸錄・讀取遊戲記錄'}
+      </h3>
+      <p class="text-xs text-center text-[#52473c] mb-3">
+        可隨時保存或讀取完整戰局（含全體武將、銀兩、40格城池等級與駐守陣容）。
+      </p>
+
+      <div class="space-y-2.5 max-h-[55vh] overflow-y-auto pr-1">
+        ${slotsHtml}
+      </div>
+
+      <div class="mt-4 pt-3 border-t-2 border-[#d4c3a3] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-2">
+          ${inGame ? `
+            <button type="button" onclick="exportSaveFile()" class="jade-btn px-3 py-1.5 rounded-xl text-xs font-bold">
+              📤 匯出存檔 (.json)
+            </button>
+          ` : ''}
+          <button type="button" onclick="triggerImportSaveFile()" class="px-3 py-1.5 rounded-xl border-2 border-[#231d18] bg-[#f7dca8] hover:bg-[#edd095] text-xs font-bold text-[#231d18] cursor-pointer">
+            📥 匯入本機存檔 (.json)
+          </button>
+        </div>
+        <button type="button" onclick="closeModal()" class="px-5 py-1.5 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold text-xs sm:text-sm cursor-pointer">
+          關閉視窗
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+/**
+ * ============================================================================
+ * 五、 啟動遊戲、城池駐守政治加成、城防計算與棋盤渲染
+ * ============================================================================
+ */
+function startGame() {
+  clearPendingAITimer();
+  dismissEventBroadcast();
+  closeModal();
+
+  const count = getVisibleSlotCount();
+  gameState.winGoal = parseInt(document.getElementById('win-goal-select').value, 10) || 25000;
+  gameState.players = [];
+  gameState.currentTurn = 0;
+  gameState.roundCount = 1;
+  gameState.isBusy = false;
+  gameState.hasRolled = false;
+  gameState.gameOver = false;
+  window._activeDuel = null;
+  window._duelMoveLock = false;
+
+  BOARD_TILES.forEach(t => {
+    t.owner = null;
+    t.level = 0;
+    t.garrison = [];
+  });
+
+  for (let i = 0; i < count; i++) {
+    const slot = selectedSlots[i];
+    const char = CHARACTERS.find(c => c.id === slot.charId) || CHARACTERS[i];
+    const startGold = ['lujunyi','chaijin','liying','caijing','gaoqiu','songhuizong'].includes(char.id) ? 11500 : 10000;
+    const pObj = {
+      id: i,
+      slotName: SLOT_NAMES[i],
+      char: char,
+      isAI: slot.isAI,
+      color: PLAYER_COLORS[i],
+      gold: startGold,
+      pos: 0,
+      jailTurns: 0,
+      freePass: false,
+      bankrupt: false,
+      deputies: [], // 人數不限
+      hand: []
+    };
+    giveRandomSchemeCard(pObj);
+    if (char.id === 'wuyong' || char.id === 'zhugui') giveRandomSchemeCard(pObj);
+    gameState.players.push(pObj);
+  }
+
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('game-screen').classList.remove('hidden');
+  document.getElementById('btn-restart').classList.remove('hidden');
+  document.getElementById('btn-save-game').classList.remove('hidden');
+  document.getElementById('btn-load-game').classList.remove('hidden');
+  document.getElementById('goal-badge').textContent = gameState.winGoal >= 900000
+    ? '目標: 淘汰所有對手'
+    : `目標: ${gameState.winGoal.toLocaleString()}兩`;
+
+  renderBoard();
+  updateAllUI();
+  logMsg(`🎺 鳴鼓開戰！${gameState.players.map(p => p.char.name).join('、')} 齊聚東京開封府展開北宋爭霸！`);
+
+  if (gameState.players[0].isAI) {
+    gameState.aiTimer = setTimeout(runAITurn, 900);
+  }
+}
+
+function confirmRestart() {
+  openModal(`
+    <div class="text-center">
+      <h3 class="font-title text-2xl text-[#8c1d1a] mb-2">🔄 確定要重開戰局？</h3>
+      <p class="text-sm text-[#52473c] mb-4">未儲存的北宋棋盤進度將會清空，返回聚義廳重新點將。</p>
+      <div class="flex justify-center gap-3">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold cursor-pointer">繼續征戰</button>
+        <button type="button" onclick="returnToSetup()" class="seal-btn px-5 py-2 rounded-xl font-bold">返回點將台</button>
+      </div>
+    </div>
+  `);
+}
+
+function returnToSetup() {
+  clearPendingAITimer();
+  closeModal();
+  dismissEventBroadcast();
+  gameState.gameOver = true;
+  gameState.isBusy = false;
+  window._activeDuel = null;
+  window._duelMoveLock = false;
+  document.getElementById('game-screen').classList.add('hidden');
+  document.getElementById('btn-restart').classList.add('hidden');
+  document.getElementById('btn-save-game').classList.add('hidden');
+  document.getElementById('btn-load-game').classList.add('hidden');
+  document.getElementById('setup-screen').classList.remove('hidden');
+  renderPlayerSlots();
+  renderRosterCards(currentFilter);
+}
+
+function getTileGridCoord(index) {
+  if (index <= 10) return { row: 11, col: 11 - index };
+  if (index <= 20) return { row: 11 - (index - 10), col: 1 };
+  if (index <= 30) return { row: 1, col: 1 + (index - 20) };
+  return { row: 1 + (index - 30), col: 11 };
+}
+
+function getBuildingTitle(tile, owner) {
+  const isCourt = owner && owner.char.camp === 'court';
+  const names = isCourt
+    ? ['官府界碑', '官道驛站', '州府衙門', '鎮國雄關大府']
+    : ['插旗空地', '江湖客棧', '聚義山寨', '替天行道總寨'];
+  return names[tile.level] || names[0];
+}
+
+/**
+ * 駐守武將政治力過路費加成：
+ * 每位駐守武將以政治力 40 為底線，每超過 +5 點，過路費加成 +2%
+ */
+function calculateGarrisonPolBonusRate(tile) {
+  if (!tile || !tile.garrison || tile.garrison.length === 0) return 0;
+  let totalRate = 0;
+  tile.garrison.forEach(g => {
+    const over = Math.max(0, g.pol - 40);
+    const steps = Math.floor(over / 5);
+    totalRate += steps * 0.02;
+  });
+  return totalRate;
+}
+
+/**
+ * 城防值：駐守武將武力 + 統御 + 智力，另計入城池基礎與建築防禦
+ */
+function calculateGarrisonDefense(tile) {
+  if (!tile) return 0;
+  const baseDef = tile.price >= 1800 ? 20 : (tile.price >= 1450 ? 15 : 10);
+  const bldgDef = tile.level * 12;
+  let generalDef = 0;
+  if (tile.garrison && tile.garrison.length > 0) {
+    tile.garrison.forEach(g => {
+      generalDef += (g.str + g.cmd + g.int);
+    });
+  }
+  return baseDef + bldgDef + generalDef;
+}
+
+function calculateTileToll(tile) {
+  if (!tile || tile.type !== 'city' || tile.owner === null) return 0;
+  const owner = gameState.players[tile.owner];
+  if (!owner) return 0;
+  const mults = [0.15, 0.45, 1.10, 2.00];
+  let toll = Math.round(tile.price * (mults[tile.level] || 0.15));
+
+  // 同區壟斷加成 x1.3
+  const regionTiles = BOARD_TILES.filter(t => t.type === 'city' && t.region === tile.region);
+  if (regionTiles.length > 0 && regionTiles.every(t => t.owner === tile.owner)) {
+    toll = Math.round(toll * 1.3);
+  }
+
+  // 駐守武將政治力加成（政治40起線，每+5點 +2%）
+  const polRate = calculateGarrisonPolBonusRate(tile);
+  if (polRate > 0) {
+    toll = Math.round(toll * (1 + polRate));
+  }
+
+  // 主將特技加成
+  if (owner.char.id === 'guansheng' || owner.char.id === 'yangjian') toll = Math.round(toll * 1.15);
+  if (owner.char.id === 'caijing' && tile.level >= 2) toll = Math.round(toll * 1.2);
+  if (owner.char.id === 'fangla' && tile.region === '江南東南') toll = Math.round(toll * 1.25);
+  if (owner.char.id === 'muhong' && tile.region === '淮南江淮') toll = Math.round(toll * 1.2);
+  if (owner.char.id === 'zhengtu') toll += 150;
+
+  return toll;
+}
+
+function renderBoard() {
+  const boardEl = document.getElementById('board-grid');
+  const curP = gameState.players[gameState.currentTurn];
+
+  let cellsHtml = BOARD_TILES.map(tile => {
+    const pos = getTileGridCoord(tile.id);
+    const owner = tile.owner !== null ? gameState.players[tile.owner] : null;
+    const toll = owner ? calculateTileToll(tile) : 0;
+    const gDef = owner ? calculateGarrisonDefense(tile) : 0;
+    const polPct = owner ? Math.round(calculateGarrisonPolBonusRate(tile) * 100) : 0;
+
+    const garrisonMini = (owner && tile.garrison && tile.garrison.length > 0)
+      ? `<div class="flex items-center justify-center gap-0.5 bg-[#231d18]/90 text-[#f7dca8] px-1 rounded text-[8px] font-bold">
+           <span>防${gDef}</span>
+           ${polPct > 0 ? `<span class="text-[#9ae6b4]">+${polPct}%</span>` : ''}
+           <span>${tile.garrison.map(g => g.name[0]).join('')}</span>
+         </div>`
+      : '';
+
+    return `
+      <div onclick="onTileClick(${tile.id})"
+           style="grid-row:${pos.row};grid-column:${pos.col};${owner ? `border-color:${owner.color};border-width:2.5px;background:#fffaf0;` : ''}"
+           class="board-cell p-0.5 select-none" title="${tile.name} (${tile.region})">
+        <div class="w-full h-2 sm:h-2.5 rounded-t-[4px] flex items-center justify-between px-1 text-[8px] font-bold text-white"
+             style="background:${tile.color}">
+          <span class="truncate">${tile.type === 'city' ? tile.region.slice(0,2) : tile.type.toUpperCase()}</span>
+          ${owner ? `<span>${'★'.repeat(tile.level + 1)}</span>` : ''}
+        </div>
+
+        <div class="text-center px-0.5 my-auto leading-tight">
+          <div class="font-bold text-[9px] sm:text-[11px] text-[#231d18] truncate">${tile.name}</div>
+          ${tile.type === 'city'
+            ? (owner
+                ? `<div class="text-[8px] sm:text-[9px] font-bold" style="color:${owner.color}">過路${toll}</div>`
+                : `<div class="text-[8px] sm:text-[9px] text-[#52473c]">${tile.price}兩</div>`)
+            : `<div class="text-[9px]">${tile.type === 'start' ? '🏯起點' : (tile.type === 'chance' ? '🎴機會' : (tile.type === 'fate' ? '🎲命運' : (tile.type === 'jail' ? '⛓️大牢' : '✨奇遇')))}</div>`
+          }
+          ${garrisonMini}
+        </div>
+
+        <div id="tile-tokens-${tile.id}" class="flex items-center justify-center gap-0.5 min-h-[16px] sm:min-h-[20px]"></div>
+      </div>
+    `;
+  }).join('');
+
+  const centerHtml = `
+    <div class="board-center p-2.5 sm:p-4 justify-between">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#cbbba0] pb-2">
+        <div class="flex items-center gap-2">
+          ${curP ? renderCharacterSVG(curP.char, 44) : ''}
+          <div>
+            <div class="text-[11px] font-bold text-[#8c1d1a]">第 ${gameState.roundCount || 1} 回合・${curP && curP.isAI ? '🤖 電腦AI' : '👤 真人玩家'}</div>
+            <div class="font-title text-lg sm:text-xl font-bold text-[#231d18]">
+              ${curP ? `${curP.char.title}・${curP.char.name}` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-recruit-deputy" onclick="openRecruitModal()"
+                  ${!curP || curP.isAI || gameState.isBusy || gameState.hasRolled ? 'disabled' : ''}
+                  class="jade-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            🤝 招賢納士 (已有${curP ? curP.deputies.length : 0}將)
+          </button>
+          <button type="button" id="btn-roll-dice" onclick="handleRollDice()"
+                  ${!curP || curP.isAI || gameState.isBusy || gameState.hasRolled ? 'disabled' : ''}
+                  class="seal-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            🎲 擲骰前進
+          </button>
+        </div>
+      </div>
+
+      <div class="my-auto flex flex-col items-center justify-center text-center py-1">
+        <div id="dice-display" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#fffdf7] border-3 border-[#231d18] shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-black text-[#8c1d1a] mb-1.5">
+          🎲
+        </div>
+        <div id="turn-hint-text" class="text-xs sm:text-sm font-bold text-[#52473c] px-2">
+          ${curP ? (curP.isAI ? `正在等待 ${curP.char.name} 思考行動...` : `輪到你了！可先「招賢納士」或「使用計謀卡」，再點擊「擲骰前進」！`) : ''}
+        </div>
+      </div>
+
+      <div class="bg-[#f4ebd8] border-2 border-[#cbbba0] rounded-xl p-2 flex flex-col h-28 sm:h-36">
+        <div class="text-[11px] font-bold text-[#8c1d1a] border-b border-[#d6c29c] pb-0.5 mb-1 flex justify-between">
+          <span>📜 江湖即時戰報</span>
+          <span class="text-[#52473c]">點擊己方城池可派駐最多3武將</span>
+        </div>
+        <div id="battle-log" class="flex-1 overflow-y-auto text-[11px] sm:text-xs space-y-1 text-[#231d18] pr-1"></div>
+      </div>
+    </div>
+  `;
+
+  boardEl.innerHTML = cellsHtml + centerHtml;
+  renderPlayerTokens();
+}
+
+function renderPlayerTokens() {
+  BOARD_TILES.forEach(t => {
+    const box = document.getElementById(`tile-tokens-${t.id}`);
+    if (box) box.innerHTML = '';
+  });
+
+  gameState.players.forEach((p, idx) => {
+    if (p.bankrupt) return;
+    const box = document.getElementById(`tile-tokens-${p.pos}`);
+    if (!box) return;
+    const isCur = idx === gameState.currentTurn;
+    const token = document.createElement('div');
+    token.className = `w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-white shadow flex items-center justify-center text-[9px] sm:text-[10px] font-black text-white ${isCur ? 'active-token ring-2 ring-[#231d18]' : ''}`;
+    token.style.backgroundColor = p.color;
+    token.textContent = p.char.name[0];
+    token.title = `${p.char.name} (${p.gold}兩)`;
+    box.appendChild(token);
+  });
+}
+
+function getTotalStats(player) {
+  let str = player.char.str;
+  let int = player.char.int;
+  let cha = player.char.cha;
+  let pol = player.char.pol;
+  let cmd = player.char.cmd;
+  let def = player.char.def;
+
+  player.deputies.forEach(d => {
+    str += Math.round(d.str * 0.6);
+    int += Math.round(d.int * 0.6);
+    cha += Math.round(d.cha * 0.6);
+    pol += Math.round(d.pol * 0.6);
+    cmd += Math.round(d.cmd * 0.6);
+    def += Math.round(d.def * 0.6);
+  });
+
+  return { str, int, cha, pol, cmd, def };
+}
+
+function updatePlayersSidebar() {
+  const listEl = document.getElementById('players-status-list');
+  const roundBadge = document.getElementById('round-badge');
+  if (roundBadge) roundBadge.textContent = `第${gameState.roundCount || 1}回合`;
+  if (!listEl) return;
+
+  listEl.innerHTML = gameState.players.map((p, idx) => {
+    const isCur = idx === gameState.currentTurn;
+    const stats = getTotalStats(p);
+    const ownedCities = BOARD_TILES.filter(t => t.owner === p.id);
+    const netWorth = p.gold + ownedCities.reduce((sum, t) => sum + t.price + t.level * Math.round(t.price * 0.5), 0);
+
+    const depHtml = p.deputies.length > 0
+      ? `<div class="mt-1.5 pt-1 border-t border-[#e2d2b5]">
+           <div class="text-[10px] font-bold text-[#52473c] mb-1">麾下副將 (${p.deputies.length}名・人數不限・疊加60%六維)：</div>
+           <div class="flex flex-wrap gap-1">
+             ${p.deputies.map(d => {
+               const st = findDeputyStationTile(p.id, d.id);
+               return `
+                 <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded ${st ? 'bg-[#d6eadf] border-[#2f855a]' : 'bg-[#efe3c8] border-[#cbbba0]'} border text-[9px] font-bold"
+                       title="${d.name}：武${d.str} 智${d.int} 魅${d.cha} 政${d.pol} 統${d.cmd} 防${d.def}${st ? ` (駐守${st.name})` : ' (閒置可單挑)'}">
+                   ${d.name}${st ? `[駐${st.name.slice(0,2)}]` : ''}
+                 </span>
+               `;
+             }).join('')}
+           </div>
+         </div>`
+      : '';
+
+    return `
+      <div class="rounded-xl p-2.5 border-2 transition ${p.bankrupt ? 'opacity-45 bg-gray-200 border-gray-400' : (isCur ? 'bg-[#fff9eb] border-[#b92b27] shadow-md' : 'bg-[#fdfaf2] border-[#cbbba0]')}">
+        <div class="flex items-center gap-2">
+          ${renderCharacterSVG(p.char, 44)}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-xs sm:text-sm truncate" style="color:${p.color}">
+                ${p.char.name} <span class="text-[10px] text-[#52473c]">(${p.isAI ? 'AI' : '玩家'})</span>
+              </span>
+              <span class="font-black text-xs sm:text-sm text-[#8c1d1a]">
+                ${p.bankrupt ? '💀 破產' : `💰 ${p.gold.toLocaleString()}兩`}
+              </span>
+            </div>
+            <div class="text-[10px] text-[#52473c] flex justify-between mt-0.5">
+              <span>城池: ${ownedCities.length}座 | 總資產: ${netWorth.toLocaleString()}</span>
+              ${p.freePass ? `<span class="text-[#2f855a] font-bold">🎫免租令</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="mt-1.5">
+          ${renderSixStatsGrid(stats, true, 160)}
+        </div>
+        ${depHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+function updateHandCardsUI() {
+  const curP = gameState.players[gameState.currentTurn];
+  const container = document.getElementById('hand-cards-container');
+  const badge = document.getElementById('hand-count-badge');
+  if (!curP || !container || !badge) return;
+
+  badge.textContent = `${curP.hand.length} / 5 張`;
+  if (curP.hand.length === 0) {
+    container.innerHTML = `<div class="text-xs text-[#52473c] text-center py-4">暫無錦囊計謀卡</div>`;
+    return;
+  }
+
+  container.innerHTML = curP.hand.map((c, idx) => `
+    <div class="ink-card rounded-xl p-2 flex flex-col justify-between">
+      <div>
+        <div class="font-bold text-xs text-[#8c1d1a]">🃏 ${c.name}</div>
+        <p class="text-[10px] text-[#3b3129] mt-0.5 leading-snug">${c.desc}</p>
+      </div>
+      <button type="button" onclick="useSchemeCard(${idx})"
+              ${curP.isAI || gameState.isBusy || gameState.hasRolled ? 'disabled' : ''}
+              class="gold-btn mt-1.5 w-full py-1 rounded text-[11px] font-bold">
+        施放計謀
+      </button>
+    </div>
+  `).join('');
+}
+
+function updateAllUI() {
+  updatePlayersSidebar();
+  updateHandCardsUI();
+  const curP = gameState.players[gameState.currentTurn];
+  const rollBtn = document.getElementById('btn-roll-dice');
+  const recBtn = document.getElementById('btn-recruit-deputy');
+  if (rollBtn && curP) rollBtn.disabled = curP.isAI || gameState.isBusy || gameState.hasRolled || gameState.gameOver;
+  if (recBtn && curP) recBtn.disabled = curP.isAI || gameState.isBusy || gameState.hasRolled || gameState.gameOver;
+}
+
+/**
+ * ============================================================================
+ * 六、 擲骰移動、買地升級、支付過路費與電腦 AI 邏輯
+ * ============================================================================
+ */
+function handleRollDice() {
+  const p = gameState.players[gameState.currentTurn];
+  if (!p || gameState.isBusy || gameState.hasRolled || gameState.gameOver) return;
+
+  if (p.jailTurns > 0) {
+    p.jailTurns--;
+    gameState.hasRolled = true;
+    gameState.isBusy = true;
+    updateAllUI();
+    const msg = `${p.char.name}仍被關在開封府大牢吃牢飯，本回合暫停行動！`;
+    logMsg(`⛓️ ${msg}`);
+    showEventBroadcast(p, '⛓️ 大牢思過・暫停行動', msg, '#4a5568', 2200, () => endTurn());
+    return;
+  }
+
+  gameState.isBusy = true;
+  gameState.hasRolled = true;
+  updateAllUI();
+
+  const diceEl = document.getElementById('dice-display');
+  diceEl.classList.add('dice-rolling');
+
+  setTimeout(() => {
+    diceEl.classList.remove('dice-rolling');
+    let steps = Math.floor(Math.random() * 6) + 1;
+    if (p.char.id === 'daizong') steps += 2;
+    if (['suochao','huangfuduan','wangdingliu','duanjingzhu'].includes(p.char.id)) steps += 1;
+
+    diceEl.textContent = steps;
+    logMsg(`🎲 ${p.char.name}擲出 ${steps} 點，大步向前推進！`);
+    movePlayerStepByStep(p, steps);
+  }, 550);
+}
+
+function movePlayerStepByStep(player, steps) {
+  let remaining = steps;
+  const timer = setInterval(() => {
+    if (remaining <= 0) {
+      clearInterval(timer);
+      onPlayerLanded(player);
+      return;
+    }
+    remaining--;
+    player.pos = (player.pos + 1) % BOARD_TILES.length;
+    renderPlayerTokens();
+
+    if (player.pos === 0) {
+      let salary = 1200;
+      if (['liying','gaoqiu','xuanzan'].includes(player.char.id)) salary += 300;
+      if (player.char.id === 'xueyong') salary += 250;
+      player.gold += salary;
+      logMsg(`🏯 ${player.char.name}路過東京開封府，領取朝廷俸祿 ${salary} 兩！`);
+      updatePlayersSidebar();
+    }
+  }, 190);
+}
+
+function onPlayerLanded(player) {
+  const tile = BOARD_TILES[player.pos];
+  const rivalsHere = gameState.players.filter(op => op.id !== player.id && !op.bankrupt && op.pos === player.pos);
+  if (rivalsHere.length > 0 && tile.type !== 'start' && tile.type !== 'jail') {
+    triggerFriendlyGossip(player, rivalsHere[0], () => resolveTileLanding(player, tile));
+    return;
+  }
+  resolveTileLanding(player, tile);
+}
+
+function resolveTileLanding(player, tile) {
+  if (tile.type === 'start') {
+    const desc = `${player.char.name}駐駕東京開封府皇城根下，順手摸走 300 兩御賜茶水錢！`;
+    logMsg(`🏯 ${desc}`);
+    showEventBroadcast(player, '🏯 御駕親臨開封府', desc, '#b92b27', 2200, () => {
+      changeGold(player, 300);
+      endTurn();
+    });
+    return;
+  }
+
+  if (tile.type === 'chance') {
+    const card = CHANCE_CARDS[Math.floor(Math.random() * CHANCE_CARDS.length)];
+    showCardDrawModal('🎴 江湖機會卡', '#d69e2e', card.title, card.desc, () => {
+      card.effect(player);
+      endTurn();
+    }, player.isAI);
+    return;
+  }
+
+  if (tile.type === 'fate') {
+    if (player.char.id === 'gongsunsheng' && Math.random() < 0.5) {
+      const desc = `公孫勝施展「入雲龍呼風喚雨術」，把迎面飛來的命運卡吹飛，平安無事！`;
+      logMsg(`🌪️ ${desc}`);
+      showEventBroadcast(player, '🌪️ 入雲龍破除厄運', desc, '#553c9a', 2200, () => endTurn());
+      return;
+    }
+    const card = FATE_CARDS[Math.floor(Math.random() * FATE_CARDS.length)];
+    showCardDrawModal('🎲 爆笑命運卡', '#805ad5', card.title, card.desc, () => {
+      card.effect(player);
+      endTurn();
+    }, player.isAI);
+    return;
+  }
+
+  if (tile.type === 'jail') {
+    const desc = `${player.char.name}路過開封府大牢參觀，被衙役順手鎖進牢房體驗生活（下回合暫停一次）！`;
+    sendToJail(player);
+    showEventBroadcast(player, '⛓️ 參觀大牢變囚犯', desc, '#4a5568', 2300, () => endTurn());
+    return;
+  }
+
+  if (tile.type === 'special') {
+    handleSpecialTile(player, tile);
+    return;
+  }
+
+  if (tile.type === 'city') {
+    if (tile.owner === null) {
+      handleUnownedCity(player, tile);
+    } else if (tile.owner === player.id) {
+      handleOwnCity(player, tile);
+    } else {
+      handleEnemyCity(player, tile);
+    }
+  }
+}
+
+function handleSpecialTile(player, tile) {
+  const stats = getTotalStats(player);
+  let title = `✨ 奇遇【${tile.name}】`;
+  let desc = '';
+
+  if (tile.id === 4) {
+    const gain = ['lijun','ruanxiaoer','zhangheng','ruanxiaowu','zhangshun','ruanxiaoqi','tongwei','tongmeng'].includes(player.char.id) ? 550 : 350;
+    desc = `${player.char.name}在石碣村跟阮氏三雄划船摸魚，意外撈起一罈陳年老酒賣了 ${gain} 兩！`;
+    player.gold += gain;
+  } else if (tile.id === 9) {
+    if (stats.str >= 80 || player.char.id === 'wusong') {
+      const gain = player.char.id === 'wusong' ? 800 : 500;
+      desc = `${player.char.name}三拳兩腳把穿著老虎皮的工讀生打哭，縣令奉上 ${gain} 兩打虎賞金！`;
+      player.gold += gain;
+    } else {
+      desc = `${player.char.name}在景陽岡被假老虎嚇得腿軟，花 200 兩買了三碗壓驚酒！`;
+      player.gold -= 200;
+    }
+  } else if (tile.id === 24) {
+    if (stats.str >= 80 || stats.int >= 80 || player.char.id === 'baisheng' || player.char.id === 'liutang') {
+      const loot = 600 + (player.char.id === 'liutang' ? 150 : 0);
+      desc = `${player.char.name}端出加料蒙汗藥酒放倒押運官兵，輕鬆劫走 ${loot} 兩生辰綱！`;
+      player.gold += loot;
+    } else {
+      desc = `${player.char.name}想劫生辰綱卻忘記帶蒙汗藥，反被官兵搶走 200 兩路費！`;
+      player.gold -= 200;
+    }
+  } else if (tile.id === 34) {
+    desc = `太湖水寨大擺大閘蟹宴！${player.char.name}吃飽喝足並成功招攬一位在野好漢入夥！`;
+    recruitRandomDeputy(player, true);
+    updatePlayersSidebar();
+    showEventBroadcast(player, title, desc, '#3182ce', 2400, () => endTurn());
+    return;
+  }
+
+  logMsg(`✨ ${desc}`);
+  updatePlayersSidebar();
+  showEventBroadcast(player, title, desc, '#dd6b20', 2400, () => {
+    checkBankruptcy(player);
+    endTurn();
+  });
+}
+
+function getBuyPrice(player, tile) {
+  let price = tile.price;
+  if (player.char.id === 'songjiang' || player.char.id === 'shi_jin' || player.char.id === 'songwan') price = Math.round(price * 0.9);
+  if (player.char.id === 'gaoyanei' || player.char.pol >= 90) price = Math.round(price * 0.85);
+  if (player.char.id === 'liangzhongshu' && tile.region === '河北中原') price = Math.round(price * 0.8);
+  if (player.char.id === 'chenda' && tile.region === '西北關中') price = Math.round(price * 0.88);
+  return price;
+}
+
+function buyCity(tileId, price) {
+  const tile = BOARD_TILES[tileId];
+  const p = gameState.players[gameState.currentTurn];
+  if (!tile || !p || p.gold < price) return;
+  p.gold -= price;
+  tile.owner = p.id;
+  tile.level = 0;
+  tile.garrison = [];
+  closeModal();
+  renderBoard();
+  updatePlayersSidebar();
+  const desc = `${p.char.name}豪擲 ${price.toLocaleString()} 兩買下無主城池【${tile.name}】，正式插旗立寨！`;
+  logMsg(`🚩 ${desc}`);
+  showEventBroadcast(p, `🚩 佔領城池【${tile.name}】`, desc, '#2f855a', 2200, () => {
+    if (p.deputies.length > 0) {
+      openGarrisonModal(tile.id, true);
+    } else {
+      endTurn();
+    }
+  });
+}
+
+function upgradeCity(tileId, cost) {
+  const tile = BOARD_TILES[tileId];
+  const p = gameState.players[tile.owner];
+  if (!tile || !p || tile.level >= 3 || p.gold < cost) return;
+  p.gold -= cost;
+  tile.level++;
+  closeModal();
+  renderBoard();
+  updatePlayersSidebar();
+  const desc = `${p.char.name}斥資 ${cost.toLocaleString()} 兩大興土木，將【${tile.name}】升級為「${getBuildingTitle(tile, p)}」！`;
+  logMsg(`🏯 ${desc}`);
+  showEventBroadcast(p, `🏯 城池擴建【${tile.name}】`, desc, '#b7791f', 2200, () => {
+    endTurn();
+  });
+}
+
+function payTollDirectly(visitor, owner, tile, toll) {
+  const actualPay = Math.min(Math.max(0, visitor.gold), toll);
+  if (owner && !owner.bankrupt) {
+    owner.gold += actualPay;
+  }
+  visitor.gold -= toll;
+  const desc = `${visitor.char.name}路過【${tile.name}】，向城主${owner ? owner.char.name : '官府'}繳納了 ${toll.toLocaleString()} 兩過路費！`;
+  logMsg(`💸 ${desc}`);
+  updatePlayersSidebar();
+  checkBankruptcy(visitor);
+  showEventBroadcast(visitor, `💸 繳納過路費【${tile.name}】`, desc, '#b92b27', 2300, () => {
+    endTurn();
+  });
+}
+
+function handleUnownedCity(player, tile) {
+  const price = getBuyPrice(player, tile);
+
+  if (player.isAI) {
+    if (player.gold >= price + 1200) {
+      player.gold -= price;
+      tile.owner = player.id;
+      tile.level = 0;
+      tile.garrison = [];
+      autoAssignAIGarrison(player, tile);
+      renderBoard();
+      updatePlayersSidebar();
+      const desc = `${player.char.name}豪擲 ${price.toLocaleString()} 兩買下無主城池【${tile.name}】，正式插旗立寨！`;
+      logMsg(`🚩 ${desc}`);
+      showEventBroadcast(player, `🚩 佔領城池【${tile.name}】`, desc, '#2f855a', 2300, () => endTurn());
+    } else {
+      endTurn();
+    }
+    return;
+  }
+
+  openModal(`
+    <div class="text-center">
+      <div class="inline-block px-3 py-0.5 rounded-full text-xs font-bold text-white mb-1" style="background:${tile.color}">${tile.region}</div>
+      <h3 class="font-title text-2xl text-[#8c1d1a]">🚩 無主城池【${tile.name}】</h3>
+      <p class="text-xs text-[#52473c] mt-1">${tile.desc}</p>
+      <div class="bg-[#f4ebd8] rounded-xl p-3 my-3 border border-[#cbbba0] text-sm">
+        <div>購地價格：<strong class="text-[#8c1d1a] text-lg">${price.toLocaleString()} 兩</strong></div>
+        <div class="text-xs text-[#52473c] mt-1">你目前銀兩：${player.gold.toLocaleString()} 兩</div>
+      </div>
+      <div class="flex justify-center gap-3">
+        <button type="button" onclick="closeModal(); endTurn();" class="px-4 py-2 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold cursor-pointer">路過不買</button>
+        <button type="button" onclick="buyCity(${tile.id}, ${price})" ${player.gold < price ? 'disabled' : ''} class="seal-btn px-5 py-2 rounded-xl font-bold">
+          💰 買下城池
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+function getUpgradeCost(player, tile) {
+  const rates = [0.4, 0.6, 0.8];
+  let cost = Math.round(tile.price * (rates[tile.level] || 0.5));
+  if (player.char.id === 'jiangjing') cost = Math.round(cost * 0.8);
+  if (player.char.id === 'yanshun' || player.char.id === 'jindajian' || player.char.id === 'duxing') cost = Math.round(cost * 0.85);
+  if (player.char.id === 'mengkang' && tile.region === '淮南江淮') cost = Math.round(cost * 0.75);
+  if (tile.id === 1) cost = Math.round(cost * 0.5);
+  return cost;
+}
+
+function handleOwnCity(player, tile) {
+  if (player.isAI) {
+    if (tile.level < 3) {
+      const cost = getUpgradeCost(player, tile);
+      if (player.gold >= cost + 1500) {
+        player.gold -= cost;
+        tile.level++;
+        autoAssignAIGarrison(player, tile);
+        renderBoard();
+        updatePlayersSidebar();
+        const desc = `${player.char.name}斥資 ${cost.toLocaleString()} 兩大興土木，將【${tile.name}】升級為「${getBuildingTitle(tile, player)}」！`;
+        logMsg(`🏯 ${desc}`);
+        showEventBroadcast(player, `🏯 城池擴建【${tile.name}】`, desc, '#b7791f', 2300, () => endTurn());
+        return;
+      }
+    }
+    autoAssignAIGarrison(player, tile);
+    renderBoard();
+    endTurn();
+    return;
+  }
+
+  openOwnCityManageModal(tile.id, true);
+}
+
+function openOwnCityManageModal(tileId, isTurnAction) {
+  const tile = BOARD_TILES[tileId];
+  const owner = gameState.players[tile.owner];
+  const canUpgrade = tile.level < 3;
+  const cost = canUpgrade ? getUpgradeCost(owner, tile) : 0;
+  const toll = calculateTileToll(tile);
+  const gDef = calculateGarrisonDefense(tile);
+  const polPct = Math.round(calculateGarrisonPolBonusRate(tile) * 100);
+
+  const garrisonInfoHtml = (tile.garrison && tile.garrison.length > 0)
+    ? tile.garrison.map(g => {
+        const gBonusPct = Math.floor(Math.max(0, g.pol - 40) / 5) * 2;
+        return `<div class="text-xs bg-[#fffdf7] border border-[#cbbba0] rounded-lg p-2 mt-1.5 space-y-1">
+          <div class="flex justify-between items-center">
+            <strong>${g.name} (${g.title})</strong>
+            <span class="text-[11px] font-bold text-[#2f855a]">城防 +${g.str + g.cmd + g.int}｜過路費 +${gBonusPct}%</span>
+          </div>
+          ${renderSixStatsGrid(g, true)}
+        </div>`;
+      }).join('')
+    : `<div class="text-xs text-[#52473c] mt-1">尚未派遣守將</div>`;
+
+  openModal(`
+    <div class="text-center">
+      <div class="inline-block px-3 py-0.5 rounded-full text-xs font-bold text-white mb-1" style="background:${tile.color}">${tile.region}・己方領地</div>
+      <h3 class="font-title text-2xl text-[#2f855a]">🏯 【${tile.name}】(${getBuildingTitle(tile, owner)})</h3>
+      <div class="bg-[#f4ebd8] rounded-xl p-3 my-3 border border-[#cbbba0] text-xs sm:text-sm space-y-1 text-left">
+        <div>目前等級：<strong>${tile.level} 級</strong> | 過路費：<strong>${toll.toLocaleString()} 兩</strong> (政治加成 <strong>+${polPct}%</strong>)</div>
+        <div>城防總值：<strong>${gDef}</strong> (基礎+建築+駐將武力+統御+智力)</div>
+        <div class="pt-1">駐守武將 (${tile.garrison ? tile.garrison.length : 0}/3)：${garrisonInfoHtml}</div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-2">
+        ${canUpgrade ? `
+          <button type="button" onclick="upgradeCity(${tile.id}, ${cost})" ${owner.gold < cost ? 'disabled' : ''} class="gold-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">
+            🔨 升級建築 (${cost}兩)
+          </button>
+        ` : `<span class="px-3 py-2 rounded-xl bg-gray-200 text-xs font-bold">已達最高3級</span>`}
+        <button type="button" onclick="openGarrisonModal(${tile.id}, ${isTurnAction})" class="jade-btn px-4 py-2 rounded-xl font-bold text-xs sm:text-sm">
+          🛡️ 調派守將 (${tile.garrison ? tile.garrison.length : 0}/3)
+        </button>
+        <button type="button" onclick="closeModal(); ${isTurnAction ? 'endTurn();' : ''}" class="px-4 py-2 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold text-xs sm:text-sm cursor-pointer">
+          完成
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+/**
+ * 攻城戰四大抉擇：武將單挑 / 全軍攻城 / 付過路費 / 使用計策
+ */
+function handleEnemyCity(visitor, tile) {
+  const owner = gameState.players[tile.owner];
+  let toll = calculateTileToll(tile);
+
+  if (visitor.freePass) {
+    visitor.freePass = false;
+    updatePlayersSidebar();
+    const desc = `${visitor.char.name}亮出「免死金牌隱身令」，大搖大擺走過【${tile.name}】一毛不拔！`;
+    logMsg(`🎫 ${desc}`);
+    showEventBroadcast(visitor, `🎫 免租通行【${tile.name}】`, desc, '#2f855a', 2300, () => endTurn());
+    return;
+  }
+
+  if (visitor.char.id === 'lishishi' && Math.random() < 0.75) {
+    const desc = `東京花魁李師師對著${owner.char.name}微微一笑，守軍全體看呆免費放行【${tile.name}】！`;
+    logMsg(`💃 ${desc}`);
+    showEventBroadcast(visitor, `💃 傾國傾城免過路費`, desc, '#d53f8c', 2300, () => endTurn());
+    return;
+  }
+
+  if (['husanniang','panjinlian'].includes(visitor.char.id) && !['husanniang','gudasao','sunerniang','panjinlian','lishishi','yanpoxi','wangpo'].includes(owner.char.id) && Math.random() < 0.65) {
+    const desc = `${visitor.char.name}路過【${tile.name}】，${owner.char.name}害羞臉紅直接免收過路費！`;
+    logMsg(`🌸 ${desc}`);
+    showEventBroadcast(visitor, `🌸 美人過關免收費`, desc, '#ed64a6', 2300, () => endTurn());
+    return;
+  }
+
+  if (visitor.char.id === 'zhutong') toll = Math.round(toll * 0.85);
+  if (visitor.char.id === 'lizhong') toll = Math.max(50, toll - 100);
+
+  if (visitor.isAI) {
+    if (visitor.hand.length > 0 && Math.random() < 0.35) {
+      const card = visitor.hand.pop();
+      updateHandCardsUI();
+      executeSchemeEffect(visitor, card, () => {
+        if (!gameState.gameOver && !visitor.bankrupt) {
+          if (tile.owner === visitor.id || tile.owner === null) {
+            endTurn();
+          } else {
+            payTollDirectly(visitor, gameState.players[tile.owner], tile, calculateTileToll(tile));
+          }
+        }
+      });
+      return;
+    }
+    const vStats = getTotalStats(visitor);
+    const idleDeputies = getIdleDeputies(visitor);
+    const hasGarrison = tile.garrison && tile.garrison.length > 0;
+    if (vStats.str >= 85 && Math.random() < 0.5) {
+      executeFullArmySiege(visitor, owner, tile, toll, true);
+    } else if (idleDeputies.length > 0 && hasGarrison && Math.random() < 0.55) {
+      const atkFighter = [...idleDeputies].sort((a, b) => b.str - a.str)[0];
+      if (!owner.isAI) {
+        promptDefenderSiegeDuelSelect(visitor, owner, tile, toll, atkFighter);
+      } else {
+        const defFighter = [...tile.garrison].sort((a, b) => b.str - a.str)[0];
+        startThreeRoundDuel(visitor, owner, tile, toll, atkFighter, defFighter);
+      }
+    } else {
+      payTollDirectly(visitor, owner, tile, toll);
+    }
+    return;
+  }
+
+  openSiegeChoiceModal(visitor, owner, tile, toll);
+}
+
+/**
+ * 取得玩家目前「尚未派駐任何城池的閒置副將」（不含主公與已派駐副將）
+ */
+function getIdleDeputies(player) {
+  if (!player || !player.deputies) return [];
+  return player.deputies.filter(d => !findDeputyStationTile(player.id, d.id));
+}
+
+function openSiegeChoiceModal(visitor, owner, tile, toll) {
+  const gDef = calculateGarrisonDefense(tile);
+  const polPct = Math.round(calculateGarrisonPolBonusRate(tile) * 100);
+  const hasCards = visitor.hand.length > 0;
+  const idleDeputies = getIdleDeputies(visitor);
+  const hasGarrison = tile.garrison && tile.garrison.length > 0;
+  const canDuel = idleDeputies.length > 0 && hasGarrison;
+
+  let duelDisabledHint = '';
+  if (!hasGarrison) {
+    duelDisabledHint = '⚠️ 該城無人駐守，無法發起武將單挑！';
+  } else if (idleDeputies.length === 0) {
+    duelDisabledHint = '⚠️ 無未駐守的閒置副將可出戰（不含主公與已駐城副將）！';
+  } else {
+    duelDisabledHint = `限選未駐守閒置副將(${idleDeputies.length}名)對決守城駐將(${tile.garrison.length}名)，三戰兩勝制，勝出30%俘虜駐將1人！`;
+  }
+
+  openModal(`
+    <div class="text-center">
+      <div class="inline-block px-3 py-0.5 rounded-full text-xs font-bold text-white mb-1" style="background:${owner.color}">
+        城主：${owner.char.name}・${getBuildingTitle(tile, owner)}
+      </div>
+      <h3 class="font-title text-2xl text-[#8c1d1a]">⚔️ 攻城戰抉擇【${tile.name}】</h3>
+      <p class="text-xs sm:text-sm text-[#52473c] mt-1">
+        過路費：<strong>${toll.toLocaleString()} 兩</strong>（駐將政治加成 +${polPct}%）｜城防值：<strong>${gDef}</strong>｜駐將：<strong>${hasGarrison ? tile.garrison.map(g=>g.name).join('、') : '無'}</strong>
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-3 text-left">
+        <button type="button" onclick="openDuelFighterSelectModal(${visitor.id}, ${owner.id}, ${tile.id}, ${toll})"
+                ${!canDuel ? 'disabled' : ''}
+                class="seal-btn p-3 rounded-xl flex flex-col justify-between">
+          <div class="font-bold text-sm">① 🥊 武將單挑（僅限攻城戰）</div>
+          <div class="text-[11px] opacity-95 mt-0.5">${duelDisabledHint}</div>
+        </button>
+
+        <button type="button" onclick="executeFullArmySiege(gameState.players[${visitor.id}], gameState.players[${owner.id}], BOARD_TILES[${tile.id}], ${toll}, false)"
+                class="gold-btn p-3 rounded-xl flex flex-col justify-between">
+          <div class="font-bold text-sm">② ⚔️ 全軍攻城</div>
+          <div class="text-[11px] opacity-90 mt-0.5">集結軍團對抗城防值，大勝奪城，勝出30%機率俘虜駐將1人，敗付1.5倍！</div>
+        </button>
+
+        <button type="button" onclick="closeModal(); payTollDirectly(gameState.players[${visitor.id}], gameState.players[${owner.id}], BOARD_TILES[${tile.id}], ${toll});"
+                class="p-3 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] hover:bg-[#d6c29c] flex flex-col justify-between cursor-pointer">
+          <div class="font-bold text-sm text-[#231d18]">③ 💸 付過路費</div>
+          <div class="text-[11px] text-[#52473c] mt-0.5">乖乖繳納 ${toll.toLocaleString()} 兩過路費，避免戰火波及。</div>
+        </button>
+
+        <button type="button" onclick="openSiegeUseCardModal(${visitor.id}, ${owner.id}, ${tile.id}, ${toll})"
+                ${!hasCards ? 'disabled' : ''}
+                class="jade-btn p-3 rounded-xl flex flex-col justify-between">
+          <div class="font-bold text-sm">④ 🃏 使用計策 (${visitor.hand.length}張)</div>
+          <div class="text-[11px] opacity-90 mt-0.5">${hasCards ? '施放錦囊計謀擾敵或脫身，隨後再行結算！' : '目前手牌中沒有可用計策'}</div>
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+function openSiegeUseCardModal(visitorId, ownerId, tileId, toll) {
+  const visitor = gameState.players[visitorId];
+  const cardsHtml = visitor.hand.map((c, idx) => `
+    <div class="ink-card rounded-xl p-2.5 flex items-center justify-between gap-2">
+      <div class="text-left">
+        <div class="font-bold text-xs text-[#8c1d1a]">🃏 ${c.name}</div>
+        <div class="text-[11px] text-[#3b3129]">${c.desc}</div>
+      </div>
+      <button type="button" onclick="applySiegeCard(${visitorId}, ${ownerId}, ${tileId}, ${toll}, ${idx})"
+              class="gold-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold">
+        施放
+      </button>
+    </div>
+  `).join('');
+
+  openModal(`
+    <div>
+      <h3 class="font-title text-2xl text-[#27647b] text-center mb-2">🃏 選擇攻城錦囊計策</h3>
+      <div class="space-y-2 max-h-64 overflow-y-auto">${cardsHtml}</div>
+      <div class="text-center mt-3">
+        <button type="button" onclick="openSiegeChoiceModal(gameState.players[${visitorId}], gameState.players[${ownerId}], BOARD_TILES[${tileId}], ${toll})"
+                class="px-4 py-1.5 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold text-xs cursor-pointer">
+          返回攻城抉擇
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+function applySiegeCard(visitorId, ownerId, tileId, toll, cardIdx) {
+  const visitor = gameState.players[visitorId];
+  const owner = gameState.players[ownerId];
+  const tile = BOARD_TILES[tileId];
+  const card = visitor.hand.splice(cardIdx, 1)[0];
+  closeModal();
+  if (card) {
+    executeSchemeEffect(visitor, card, () => {
+      updateAllUI();
+      if (!gameState.gameOver) {
+        if (visitor.freePass) {
+          visitor.freePass = false;
+          updatePlayersSidebar();
+          logMsg(`🎫 ${visitor.char.name}施放隱身術，直接免付【${tile.name}】過路費！`);
+          endTurn();
+        } else {
+          openSiegeChoiceModal(visitor, owner, tile, calculateTileToll(tile));
+        }
+      }
+    });
+  } else {
+    updateAllUI();
+    openSiegeChoiceModal(visitor, owner, tile, calculateTileToll(tile));
+  }
+}
+
+/**
+ * 攻方單挑選將：僅限「尚未派駐任何城池的閒置副將」，不含主公與已駐城副將
+ */
+function openDuelFighterSelectModal(visitorId, ownerId, tileId, toll) {
+  const visitor = gameState.players[visitorId];
+  const owner = gameState.players[ownerId];
+  const tile = BOARD_TILES[tileId];
+
+  const idleDeputies = getIdleDeputies(visitor);
+  const defCandidates = tile.garrison || [];
+
+  if (idleDeputies.length === 0 || defCandidates.length === 0) {
+    showToast('不符合單挑條件：需有未駐守閒置副將且該城有駐守武將！');
+    openSiegeChoiceModal(visitor, owner, tile, toll);
+    return;
+  }
+
+  const listHtml = idleDeputies.map(f => `
+    <div class="ink-card rounded-xl p-3 flex flex-col gap-2">
+      <div class="flex items-center gap-2.5">
+        ${renderCharacterSVG(f, 46)}
+        <div class="min-w-0 text-left flex-1">
+          <div class="text-[10px] font-bold text-[#2f855a]">🛡️ 閒置副將（未駐城）・${f.title}</div>
+          <div class="font-title text-base font-bold text-[#231d18]">${f.name}</div>
+        </div>
+      </div>
+      ${renderSixStatsGrid(f, true)}
+      <button type="button" onclick="launchCustomThreeRoundDuel(${visitorId}, ${ownerId}, ${tileId}, ${toll}, '${f.id}')"
+              class="seal-btn w-full py-1.5 rounded-xl text-xs font-bold">
+        ⚔️ 派【${f.name}】出戰單挑
+      </button>
+    </div>
+  `).join('');
+
+  openModal(`
+    <div>
+      <h3 class="font-title text-2xl text-[#8c1d1a] text-center">🥊 攻方挑選單挑武將（僅限未駐守閒置副將）</h3>
+      <p class="text-xs text-center text-[#52473c] mt-1">
+        守城駐將陣容：<strong>${defCandidates.map(g => g.name).join('、')}</strong>（守方將從駐守該城的武將中派員應戰）
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-3 max-h-72 overflow-y-auto pr-1">${listHtml}</div>
+      <div class="text-center">
+        <button type="button" onclick="openSiegeChoiceModal(gameState.players[${visitorId}], gameState.players[${ownerId}], BOARD_TILES[${tileId}], ${toll})"
+                class="px-4 py-1.5 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold text-xs cursor-pointer">
+          返回抉擇
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+function launchCustomThreeRoundDuel(visitorId, ownerId, tileId, toll, atkCharId) {
+  const visitor = gameState.players[visitorId];
+  const owner = gameState.players[ownerId];
+  const tile = BOARD_TILES[tileId];
+  const idleDeputies = getIdleDeputies(visitor);
+  const atkFighter = idleDeputies.find(d => d.id === atkCharId) || idleDeputies[0];
+  const defPool = tile.garrison || [];
+
+  if (!atkFighter || defPool.length === 0) {
+    openSiegeChoiceModal(visitor, owner, tile, toll);
+    return;
+  }
+
+  if (!owner.isAI) {
+    promptDefenderSiegeDuelSelect(visitor, owner, tile, toll, atkFighter);
+    return;
+  }
+
+  const defFighter = [...defPool].sort((a, b) => b.str - a.str)[0];
+  startThreeRoundDuel(visitor, owner, tile, toll, atkFighter, defFighter);
+}
+
+/**
+ * 守方（真人玩家）遭到攻城單挑時，僅限從「駐守該城池的武將」中挑選上陣武將
+ */
+function promptDefenderSiegeDuelSelect(attacker, defender, tile, toll, atkFighter) {
+  const defPool = tile.garrison || [];
+  if (defPool.length === 0) {
+    payTollDirectly(attacker, defender, tile, toll);
+    return;
+  }
+
+  const listHtml = defPool.map(f => `
+    <div class="ink-card rounded-xl p-3 flex flex-col gap-2">
+      <div class="flex items-center gap-2.5">
+        ${renderCharacterSVG(f, 46)}
+        <div class="min-w-0 text-left flex-1">
+          <div class="text-[10px] font-bold text-[#2b6cb0]">🏯 【${tile.name}】駐守武將・${f.title}</div>
+          <div class="font-title text-base font-bold text-[#231d18]">${f.name}</div>
+        </div>
+      </div>
+      ${renderSixStatsGrid(f, true)}
+      <button type="button" onclick="confirmDefenderSiegeDuel(${attacker.id}, ${defender.id}, ${tile.id}, ${toll}, '${atkFighter.id}', '${f.id}')"
+              class="seal-btn w-full py-1.5 rounded-xl text-xs font-bold">
+        🛡️ 派【${f.name}】迎戰
+      </button>
+    </div>
+  `).join('');
+
+  openModal(`
+    <div>
+      <div class="inline-block px-3 py-0.5 rounded-full text-xs font-bold text-white mb-1" style="background:${defender.color}">
+        守城警報・請【${defender.char.name}】選將應戰
+      </div>
+      <h3 class="font-title text-2xl text-[#8c1d1a] text-center">🛡️ 【${tile.name}】遭攻城單挑！</h3>
+      <p class="text-xs text-center text-[#52473c] mt-1">
+        攻方 ${attacker.char.name} 派出閒置副將 <strong>${atkFighter.name}</strong>（武${atkFighter.str} / 防${atkFighter.def}）叫陣！請從駐守該城的武將中挑選一人迎戰：
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-3 max-h-72 overflow-y-auto pr-1">${listHtml}</div>
+    </div>
+  `);
+}
+
+function confirmDefenderSiegeDuel(attackerId, defenderId, tileId, toll, atkCharId, defCharId) {
+  const attacker = gameState.players[attackerId];
+  const defender = gameState.players[defenderId];
+  const tile = BOARD_TILES[tileId];
+  const atkFighter = getIdleDeputies(attacker).find(d => d.id === atkCharId) || attacker.deputies.find(d => d.id === atkCharId);
+  const defFighter = (tile.garrison || []).find(g => g.id === defCharId) || tile.garrison[0];
+  startThreeRoundDuel(attacker, defender, tile, toll, atkFighter, defFighter);
+}
+
+/**
+ * 三回合三戰兩勝制單挑：每回合真人玩家可手動選擇攻擊（武力）或防守（防禦力）
+ */
+function startThreeRoundDuel(attacker, defender, tile, toll, atkFighter, defFighter) {
+  window._duelMoveLock = false;
+  const duelCtx = {
+    attacker,
+    defender,
+    tile,
+    toll,
+    atkFighter,
+    defFighter,
+    round: 1,
+    atkWins: 0,
+    defWins: 0,
+    history: [],
+    pendingAtkMove: null
+  };
+  window._activeDuel = duelCtx;
+
+  if (attacker.isAI && defender.isAI) {
+    autoPlayAIDuelRounds(duelCtx);
+  } else {
+    renderDuelRoundModal(duelCtx);
+  }
+}
+
+function renderDuelRoundModal(ctx) {
+  window._duelMoveLock = false;
+  const { attacker, defender, tile, atkFighter, defFighter, round, atkWins, defWins, history, pendingAtkMove } = ctx;
+  const isDefenderTurn = (!attacker.isAI && !defender.isAI && pendingAtkMove !== null) || (attacker.isAI && !defender.isAI);
+  const activeFighter = isDefenderTurn ? defFighter : atkFighter;
+  const roleLabel = isDefenderTurn ? `守方【${defender.char.name}】抉擇` : `攻方【${attacker.char.name}】抉擇`;
+
+  openModal(`
+    <div class="text-center">
+      <div class="text-xs font-bold text-[#8c1d1a]">⚔️ 【${tile.name}】攻城武將單挑・第 ${round} / 3 回合（三戰兩勝制）</div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 my-2.5 bg-[#f4ebd8] p-2.5 rounded-xl border border-[#cbbba0]">
+        <div class="bg-[#fffdf7] rounded-lg p-2 border ${!isDefenderTurn ? 'border-[#b92b27] ring-2 ring-[#b92b27]/40' : 'border-[#d6c29c]'}">
+          <div class="flex items-center gap-2 justify-center mb-1.5">
+            ${renderCharacterSVG(atkFighter, 44)}
+            <div class="text-left">
+              <div class="font-bold text-xs text-[#8c1d1a]">攻方：${atkFighter.name} (${attacker.char.name})</div>
+              <div class="text-xs font-black text-[#231d18]">目前勝場：${atkWins} 勝</div>
+            </div>
+          </div>
+          ${renderSixStatsGrid(atkFighter, true)}
+        </div>
+        <div class="bg-[#fffdf7] rounded-lg p-2 border ${isDefenderTurn ? 'border-[#2b6cb0] ring-2 ring-[#2b6cb0]/40' : 'border-[#d6c29c]'}">
+          <div class="flex items-center gap-2 justify-center mb-1.5">
+            ${renderCharacterSVG(defFighter, 44)}
+            <div class="text-left">
+              <div class="font-bold text-xs text-[#2b6cb0]">守方：${defFighter.name} (${defender.char.name})</div>
+              <div class="text-xs font-black text-[#231d18]">目前勝場：${defWins} 勝</div>
+            </div>
+          </div>
+          ${renderSixStatsGrid(defFighter, true)}
+        </div>
+      </div>
+
+      ${history.length > 0 ? `
+        <div class="bg-[#fdfaf2] border border-[#d6c29c] rounded-lg p-2 text-xs text-left space-y-1 mb-3 max-h-24 overflow-y-auto">
+          ${history.map(h => `<div>${h}</div>`).join('')}
+        </div>
+      ` : ''}
+
+      <p class="text-xs sm:text-sm font-bold text-[#231d18] mb-2.5">
+        <span class="px-2 py-0.5 rounded bg-[#231d18] text-[#f7dca8] text-xs mr-1">${roleLabel}</span>
+        請為 <strong>${activeFighter.name}</strong> 選擇第 ${round} 回合行動（攻擊看<strong>武力 ${activeFighter.str}</strong>，防守看<strong>防禦力 ${activeFighter.def}</strong>）：
+      </p>
+
+      <div class="flex justify-center gap-3">
+        <button type="button" onclick="submitDuelHumanMove('attack')" class="seal-btn px-5 py-2.5 rounded-xl font-bold text-sm">
+          ⚔️ 攻擊（武力 ${activeFighter.str} + 骰點）
+        </button>
+        <button type="button" onclick="submitDuelHumanMove('defense')" class="jade-btn px-5 py-2.5 rounded-xl font-bold text-sm">
+          🛡️ 防禦（防禦力 ${activeFighter.def} + 骰點）
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+function submitDuelHumanMove(move) {
+  const ctx = window._activeDuel;
+  if (!ctx || window._duelMoveLock) return;
+  window._duelMoveLock = true;
+
+  if (!ctx.attacker.isAI && !ctx.defender.isAI && ctx.pendingAtkMove === null) {
+    ctx.pendingAtkMove = move;
+    renderDuelRoundModal(ctx);
+    return;
+  }
+
+  let atkMove = move;
+  let defMove = move;
+  if (!ctx.attacker.isAI && !ctx.defender.isAI) {
+    atkMove = ctx.pendingAtkMove;
+    defMove = move;
+    ctx.pendingAtkMove = null;
+  } else if (!ctx.attacker.isAI && ctx.defender.isAI) {
+    atkMove = move;
+    defMove = ctx.defFighter.str >= ctx.defFighter.def ? (Math.random() < 0.65 ? 'attack' : 'defense') : (Math.random() < 0.65 ? 'defense' : 'attack');
+  } else if (ctx.attacker.isAI && !ctx.defender.isAI) {
+    atkMove = ctx.atkFighter.str >= ctx.atkFighter.def ? (Math.random() < 0.65 ? 'attack' : 'defense') : (Math.random() < 0.65 ? 'defense' : 'attack');
+    defMove = move;
+  }
+
+  executeDuelRoundOutcome(ctx, atkMove, defMove);
+}
+
+function executeDuelRoundOutcome(ctx, atkMove, defMove) {
+  const rollA = Math.floor(Math.random() * 6) + 1;
+  const rollD = Math.floor(Math.random() * 6) + 1;
+
+  const scoreA = (atkMove === 'attack' ? ctx.atkFighter.str : ctx.atkFighter.def) + rollA * 3;
+  const scoreD = (defMove === 'attack' ? ctx.defFighter.str : ctx.defFighter.def) + rollD * 3;
+
+  let line = '';
+  if (scoreA >= scoreD) {
+    ctx.atkWins++;
+    line = `第${ctx.round}回合：攻方${ctx.atkFighter.name}選【${atkMove === 'attack' ? '攻擊' : '防守'}】(${scoreA}) 勝過 守方${ctx.defFighter.name}【${defMove === 'attack' ? '攻擊' : '防守'}】(${scoreD})！`;
+  } else {
+    ctx.defWins++;
+    line = `第${ctx.round}回合：守方${ctx.defFighter.name}選【${defMove === 'attack' ? '攻擊' : '防守'}】(${scoreD}) 壓制 攻方${ctx.atkFighter.name}【${atkMove === 'attack' ? '攻擊' : '防守'}】(${scoreA})！`;
+  }
+  ctx.history.push(line);
+
+  if (ctx.atkWins >= 2 || ctx.defWins >= 2 || ctx.round >= 3) {
+    window._activeDuel = null;
+    finishThreeRoundDuel(ctx);
+  } else {
+    ctx.round++;
+    renderDuelRoundModal(ctx);
+  }
+}
+
+function autoPlayAIDuelRounds(ctx) {
+  for (let r = 1; r <= 3; r++) {
+    if (ctx.atkWins >= 2 || ctx.defWins >= 2) break;
+    const atkMove = ctx.atkFighter.str >= ctx.atkFighter.def ? 'attack' : 'defense';
+    const defMove = ctx.defFighter.str >= ctx.defFighter.def ? 'attack' : 'defense';
+    const rollA = Math.floor(Math.random() * 6) + 1;
+    const rollD = Math.floor(Math.random() * 6) + 1;
+    const scoreA = (atkMove === 'attack' ? ctx.atkFighter.str : ctx.atkFighter.def) + rollA * 3;
+    const scoreD = (defMove === 'attack' ? ctx.defFighter.str : ctx.defFighter.def) + rollD * 3;
+    if (scoreA >= scoreD) {
+      ctx.atkWins++;
+      ctx.history.push(`第${r}回合：${ctx.atkFighter.name}(${scoreA}) 勝 ${ctx.defFighter.name}(${scoreD})`);
+    } else {
+      ctx.defWins++;
+      ctx.history.push(`第${r}回合：${ctx.defFighter.name}(${scoreD}) 勝 ${ctx.atkFighter.name}(${scoreA})`);
+    }
+  }
+  window._activeDuel = null;
+  finishThreeRoundDuel(ctx);
+}
+
+function finishThreeRoundDuel(ctx) {
+  const { attacker, defender, tile, toll, atkFighter, defFighter, atkWins, defWins, history } = ctx;
+  const attackerWon = atkWins > defWins;
+  const hasHumanInvolved = !attacker.isAI || !defender.isAI;
+  let captureMsg = '';
+
+  if (attackerWon) {
+    captureMsg = tryCaptureGarrisonGeneral(attacker, defender, tile);
+    if (tile.level > 0 && atkWins === 3) {
+      tile.level--;
+    }
+  } else {
+    const penalty = Math.round(toll * 1.2);
+    defender.gold += Math.min(Math.max(0, attacker.gold), penalty);
+    changeGold(attacker, -penalty);
+  }
+
+  const summary = attackerWon
+    ? `${atkFighter.name}(${atkWins}勝)三戰兩勝擊敗${defFighter.name}(${defWins}勝)，免付【${tile.name}】過路費！${captureMsg}`
+    : `${defFighter.name}(${defWins}勝)守住【${tile.name}】，${attacker.char.name}單挑落敗需賠付 ${Math.round(toll * 1.2).toLocaleString()} 兩！`;
+
+  logMsg(`🥊 ${summary}`);
+  renderBoard();
+  updatePlayersSidebar();
+
+  if (!hasHumanInvolved) {
+    showEventBroadcast(attacker, attackerWon ? '🥊 AI攻城單挑獲勝！' : '🥊 AI攻城單挑落敗！', summary, attackerWon ? '#2f855a' : '#8c1d1a', 2700, () => {
+      endTurn();
+    });
+  } else {
+    openModal(`
+      <div class="text-center">
+        <h3 class="font-title text-2xl ${attackerWon ? 'text-[#2f855a]' : 'text-[#8c1d1a]'} mb-2">
+          ${attackerWon ? '🏆 攻城單挑勝利・免付過路費！' : '💥 攻城單挑落敗・賠付過路費'}
+        </h3>
+        <div class="bg-[#f4ebd8] border border-[#cbbba0] rounded-xl p-2.5 text-xs text-left space-y-1 mb-3">
+          ${history.map(h => `<div>${h}</div>`).join('')}
+        </div>
+        <p class="text-sm font-bold text-[#231d18] mb-4">${summary}</p>
+        <button type="button" onclick="closeModal(); endTurn();" class="seal-btn px-6 py-2 rounded-xl font-bold">確定</button>
+      </div>
+    `);
+  }
+}
+
+/**
+ * 全軍攻城戰：城防為駐守武將武力+統御+智力，勝出30%機率俘虜輸家駐守武將1人，奪城後完整清空原敵方駐守陣容
+ */
+function executeFullArmySiege(attacker, defender, tile, toll, isAI) {
+  const aStats = getTotalStats(attacker);
+  const diceA = (Math.floor(Math.random() * 6) + 1) + (Math.floor(Math.random() * 6) + 1);
+  const diceD = (Math.floor(Math.random() * 6) + 1) + (Math.floor(Math.random() * 6) + 1);
+
+  let aPower = aStats.str + aStats.cmd + Math.round(aStats.int * 0.4) + diceA * 3;
+  if (attacker.char.id === 'linchong' || attacker.char.id === 'shixiu') aPower += 14;
+  if (attacker.char.id === 'lujunyi' || attacker.char.id === 'hanshizhong') aPower += 12;
+  if (attacker.char.id === 'huarong') aPower += 8;
+
+  let dPower = calculateGarrisonDefense(tile) + diceD * 3 + (defender.char.id === 'huyanzhuo' ? 12 : 0);
+  if (attacker.char.id === 'sunli') dPower -= 12;
+
+  const diff = aPower - dPower;
+  let title = '';
+  let resultText = '';
+  let capturedCity = false;
+  let captureMsg = '';
+
+  if (diff >= 25) {
+    title = '🔥 全軍攻城大勝・奪取城池！';
+    captureMsg = tryCaptureGarrisonGeneral(attacker, defender, tile);
+    tile.owner = attacker.id;
+    tile.level = Math.max(0, tile.level - 1);
+    tile.garrison = [];
+    capturedCity = true;
+    resultText = `${attacker.char.name}全軍(${aPower}點)攻破【${tile.name}】城防(${dPower}點)，直接奪下城池！${captureMsg}`;
+    if (isAI) autoAssignAIGarrison(attacker, tile);
+  } else if (diff > 0) {
+    title = '⚔️ 全軍突圍成功・免付過路費！';
+    captureMsg = tryCaptureGarrisonGeneral(attacker, defender, tile);
+    if ((attacker.char.id === 'qinming' || attacker.char.id === 'weidingguo') && tile.level > 0) {
+      tile.level--;
+    }
+    resultText = `${attacker.char.name}(${aPower}點)衝破【${tile.name}】防線(${dPower}點)，揚長而去免付過路費！${captureMsg}`;
+  } else {
+    title = '💥 攻城受挫・雙倍慘敗！';
+    const penalty = Math.round(toll * 1.5);
+    defender.gold += Math.min(Math.max(0, attacker.gold), penalty);
+    changeGold(attacker, -penalty);
+    resultText = `${attacker.char.name}(${aPower}點)踢到鐵板撞上城防(${dPower}點)，灰頭土臉賠付 ${penalty.toLocaleString()} 兩！`;
+  }
+
+  logMsg(`⚔️ ${resultText}`);
+  renderBoard();
+  updatePlayersSidebar();
+
+  if (isAI) {
+    showEventBroadcast(attacker, title, resultText, diff > 0 ? '#2f855a' : '#8c1d1a', 2700, () => {
+      endTurn();
+    });
+  } else {
+    openModal(`
+      <div class="text-center">
+        <h3 class="font-title text-2xl ${diff > 0 ? 'text-[#2f855a]' : 'text-[#8c1d1a]'} mb-2">${title}</h3>
+        <div class="flex justify-around items-center my-3 bg-[#f4ebd8] p-3 rounded-xl border border-[#cbbba0]">
+          <div>
+            ${renderCharacterSVG(attacker.char, 54)}
+            <div class="font-bold text-xs mt-1">${attacker.char.name}</div>
+            <div class="text-lg font-black text-[#8c1d1a]">${aPower} 點</div>
+          </div>
+          <div class="font-title text-2xl text-[#52473c]">VS</div>
+          <div>
+            ${renderCharacterSVG(defender.char, 54)}
+            <div class="font-bold text-xs mt-1">${defender.char.name} (城防${dPower - diceD * 3})</div>
+            <div class="text-lg font-black text-[#2b6cb0]">${dPower} 點</div>
+          </div>
+        </div>
+        <p class="text-sm font-bold text-[#231d18] mb-4">${resultText}</p>
+        ${capturedCity && attacker.deputies.length > 0 ? `
+          <div class="flex justify-center gap-2">
+            <button type="button" onclick="closeModal(); endTurn();" class="px-4 py-2 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold cursor-pointer">暫不派兵</button>
+            <button type="button" onclick="openGarrisonModal(${tile.id}, true)" class="jade-btn px-5 py-2 rounded-xl font-bold">🛡️ 立即派遣守將</button>
+          </div>
+        ` : `
+          <button type="button" onclick="closeModal(); endTurn();" class="seal-btn px-6 py-2 rounded-xl font-bold">確定</button>
+        `}
+      </div>
+    `);
+  }
+}
+
+/**
+ * 贏家有 30% 機率獲得輸家駐守武將中隨機 1 人，並同步自輸家名冊與所有駐守城池移除
+ */
+function tryCaptureGarrisonGeneral(winner, loser, tile) {
+  if (!tile || !tile.garrison || tile.garrison.length === 0) return '';
+  if (Math.random() < 0.30) {
+    const randIdx = Math.floor(Math.random() * tile.garrison.length);
+    const captured = tile.garrison.splice(randIdx, 1)[0];
+    loser.deputies = loser.deputies.filter(d => d.id !== captured.id);
+    BOARD_TILES.forEach(t => {
+      if (t.owner === loser.id && t.garrison) {
+        t.garrison = t.garrison.filter(g => g.id !== captured.id);
+      }
+    });
+    if (!winner.deputies.some(d => d.id === captured.id)) {
+      winner.deputies.push(captured);
+    }
+    return `【俘虜成功30%】${winner.char.name}順勢俘虜駐守武將【${captured.name}】納為己用！`;
+  }
+  return '';
+}
+
+/**
+ * 同格相遇改為爆笑江湖喝茶聊八卦（單挑僅發生在攻城戰）
+ */
+function triggerFriendlyGossip(p1, p2, callback) {
+  const gossipLines = [
+    `${p1.char.name}與${p2.char.name}在路邊茶攤狹路相逢，兩人蹲在板凳上大聊高俅蹴鞠八卦，相見恨晚各喝兩碗大碗茶！`,
+    `${p1.char.name}與${p2.char.name}在街角擦肩而過，互相誇讚對方今日戰袍穿搭有型，笑哈哈拱手道別！`,
+    `${p1.char.name}遇見${p2.char.name}，兩人當街比劃起武大郎炊餅哪家比較香，聊得太開心忘記動手！`
+  ];
+  const desc = gossipLines[Math.floor(Math.random() * gossipLines.length)];
+  logMsg(`🍵 ${desc}`);
+  showEventBroadcast(p1, '🍵 狹路相逢・茶攤聊八卦', desc, '#2d6a4f', 2100, callback);
+}
+
+/**
+ * ============================================================================
+ * 七、 城池駐守武將系統（每城最多3人・靜默不發事件）與副將招募（人數不限・橫條不遮擋）
+ * ============================================================================
+ */
+function findDeputyStationTile(ownerId, deputyId) {
+  return BOARD_TILES.find(t => t.owner === ownerId && t.garrison && t.garrison.some(g => g.id === deputyId));
+}
+
+function getAvailableGarrisonPool(player, currentTileId) {
+  return player.deputies.filter(d => {
+    const st = findDeputyStationTile(player.id, d.id);
+    return !st || st.id !== currentTileId;
+  });
+}
+
+function openGarrisonModal(tileId, isTurnAction) {
+  const tile = BOARD_TILES[tileId];
+  const p = gameState.players[tile.owner];
+  if (!tile.garrison) tile.garrison = [];
+  const gDef = calculateGarrisonDefense(tile);
+  const polPct = Math.round(calculateGarrisonPolBonusRate(tile) * 100);
+
+  const stationedHtml = tile.garrison.length > 0
+    ? tile.garrison.map(g => {
+        const gBonusPct = Math.floor(Math.max(0, g.pol - 40) / 5) * 2;
+        return `
+          <div class="bg-[#fffdf7] border border-[#2f855a] rounded-xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${renderCharacterSVG(g, 40)}
+                <div class="text-left min-w-0">
+                  <div class="font-bold text-xs text-[#231d18] truncate">${g.name} (${g.title})</div>
+                  <div class="text-[10px] font-bold text-[#2f855a]">城防 +${g.str + g.cmd + g.int}｜過路費 +${gBonusPct}%</div>
+                </div>
+              </div>
+              <button type="button" onclick="removeGarrison(${tileId}, '${g.id}', ${isTurnAction})"
+                      class="shrink-0 px-3 py-1 rounded-lg bg-[#9b2c2c] text-white text-[11px] font-bold cursor-pointer">
+                撤防
+              </button>
+            </div>
+            ${renderSixStatsGrid(g, true)}
+          </div>
+        `;
+      }).join('')
+    : `<div class="text-xs text-[#52473c] py-2 text-center">目前城頭空無一人，快指派副將守城！</div>`;
+
+  const availPool = getAvailableGarrisonPool(p, tileId);
+  const availHtml = availPool.length > 0
+    ? availPool.map(d => {
+        const prev = findDeputyStationTile(p.id, d.id);
+        const gBonusPct = Math.floor(Math.max(0, d.pol - 40) / 5) * 2;
+        return `
+          <div class="bg-[#fdfaf2] border border-[#cbbba0] rounded-xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                ${renderCharacterSVG(d, 40)}
+                <div class="text-left min-w-0">
+                  <div class="font-bold text-xs text-[#231d18] truncate">${d.name} ${prev ? `<span class="text-[10px] text-[#b7791f]">(原駐${prev.name})</span>` : ''}</div>
+                  <div class="text-[10px] font-bold text-[#2b6cb0]">城防 +${d.str + d.cmd + d.int}｜過路費 +${gBonusPct}%</div>
+                </div>
+              </div>
+              <button type="button" onclick="assignGarrison(${tileId}, '${d.id}', ${isTurnAction})"
+                      ${tile.garrison.length >= 3 ? 'disabled' : ''}
+                      class="jade-btn shrink-0 px-3 py-1 rounded-lg text-[11px] font-bold">
+                派遣駐守
+              </button>
+            </div>
+            ${renderSixStatsGrid(d, true)}
+          </div>
+        `;
+      }).join('')
+    : `<div class="text-xs text-[#52473c] py-2 text-center">麾下暫無可調派的副將（可先至「招賢納士」招募好漢）。</div>`;
+
+  openModal(`
+    <div>
+      <h3 class="font-title text-2xl text-[#2f855a] text-center">🛡️ 【${tile.name}】城防駐守調度 (最多3人)</h3>
+      <p class="text-xs text-center text-[#52473c] mt-0.5">
+        城防值：<strong>${gDef}</strong>（武力+統御+智力+城防）｜駐將政治加成：<strong>+${polPct}%</strong>（政治40起線每+5點+2%）
+      </p>
+
+      <div class="mt-3">
+        <div class="text-xs font-bold text-[#8c1d1a] mb-1">已駐守守將 (${tile.garrison.length}/3)：</div>
+        <div class="space-y-2">${stationedHtml}</div>
+      </div>
+
+      <div class="mt-3">
+        <div class="text-xs font-bold text-[#2b6cb0] mb-1">可調派副將名冊：</div>
+        <div class="space-y-2 max-h-52 overflow-y-auto pr-1">${availHtml}</div>
+      </div>
+
+      <div class="text-center mt-4">
+        <button type="button" onclick="closeModal(); ${isTurnAction ? 'endTurn();' : ''}" class="seal-btn px-6 py-2 rounded-xl font-bold">
+          完成調度
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+function assignGarrison(tileId, deputyId, isTurnAction) {
+  const tile = BOARD_TILES[tileId];
+  const p = gameState.players[tile.owner];
+  if (!tile.garrison) tile.garrison = [];
+  if (tile.garrison.length >= 3) {
+    showToast('每座城池最多只能派遣 3 名武將駐守！');
+    return;
+  }
+
+  const prevTile = findDeputyStationTile(p.id, deputyId);
+  if (prevTile) {
+    prevTile.garrison = prevTile.garrison.filter(g => g.id !== deputyId);
+  }
+
+  const dep = p.deputies.find(d => d.id === deputyId);
+  if (dep) {
+    tile.garrison.push(dep);
+    renderBoard();
+    updatePlayersSidebar();
+    openGarrisonModal(tileId, isTurnAction);
+  }
+}
+
+function removeGarrison(tileId, deputyId, isTurnAction) {
+  const tile = BOARD_TILES[tileId];
+  if (!tile.garrison) return;
+  tile.garrison = tile.garrison.filter(g => g.id !== deputyId);
+  renderBoard();
+  updatePlayersSidebar();
+  openGarrisonModal(tileId, isTurnAction);
+}
+
+function autoAssignAIGarrison(player, tile) {
+  if (!tile || tile.owner !== player.id) return;
+  if (!tile.garrison) tile.garrison = [];
+  if (tile.garrison.length >= 3) return;
+
+  const avail = getAvailableGarrisonPool(player, tile.id).sort((a, b) => (b.str + b.cmd + b.int + b.pol) - (a.str + a.cmd + a.int + a.pol));
+  while (tile.garrison.length < 3 && avail.length > 0) {
+    const pick = avail.shift();
+    tile.garrison.push(pick);
+  }
+}
+
+/**
+ * 酒肆招賢納士：武將六維進度條完整橫向顯示，招募按鈕獨立置於底部，絕不遮擋任何數值
+ */
+function openRecruitModal() {
+  const p = gameState.players[gameState.currentTurn];
+  if (!p) return;
+
+  const usedIds = new Set();
+  gameState.players.forEach(pl => {
+    usedIds.add(pl.char.id);
+    pl.deputies.forEach(d => usedIds.add(d.id));
+  });
+  const pool = CHARACTERS.filter(c => !usedIds.has(c.id)).sort(() => Math.random() - 0.5).slice(0, 4);
+
+  if (pool.length === 0) {
+    showToast('天下 128 位水滸群雄皆已被招募完畢！');
+    return;
+  }
+
+  const cardsHtml = pool.map(c => {
+    let cost = Math.round((c.str + c.int + c.cha + c.pol) * 1.35);
+    if (p.char.id === 'songjiang') cost = Math.round(cost * 0.85);
+    if (p.char.id === 'yanqing') cost = Math.round(cost * 0.8);
+    if (p.char.id === 'houjian') cost = Math.max(150, cost - 100);
+    const polBonusPct = Math.floor(Math.max(0, c.pol - 40) / 5) * 2;
+
+    return `
+      <div class="ink-card rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex items-center gap-2.5">
+          ${renderCharacterSVG(c, 50)}
+          <div class="min-w-0 text-left flex-1">
+            <div class="text-[10px] font-bold text-[#8c1d1a] truncate">${c.star}・${c.title}</div>
+            <div class="font-title text-lg font-bold text-[#231d18] leading-tight">${c.name}</div>
+            <div class="text-[10px] text-[#52473c] truncate" title="${c.skillDesc}">
+              <strong>【${c.skillName}】</strong>${c.skillDesc}
+            </div>
+          </div>
+        </div>
+
+        ${renderSixStatsGrid(c, false)}
+
+        <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold bg-[#efe3c8] rounded-lg px-2 py-1 border border-[#d6c29c]">
+          <span class="text-[#2f855a]">副將疊加60%：武+${Math.round(c.str*0.6)} 智+${Math.round(c.int*0.6)} 統+${Math.round(c.cmd*0.6)} 防+${Math.round(c.def*0.6)}</span>
+          <span class="text-[#2b6cb0]">駐城防+${c.str + c.cmd + c.int} / 稅+${polBonusPct}%</span>
+        </div>
+
+        <button type="button" onclick="confirmRecruit('${c.id}', ${cost})" ${p.gold < cost ? 'disabled' : ''}
+                class="jade-btn w-full py-2 rounded-xl text-xs sm:text-sm font-bold">
+          🤝 招募入夥（花費 ${cost.toLocaleString()} 兩）
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  openModal(`
+    <div>
+      <h3 class="font-title text-2xl text-[#2f855a] text-center">🤝 酒肆招賢納士 (目前${p.deputies.length}名・人數不限)</h3>
+      <p class="text-xs text-center text-[#52473c] mt-1">
+        你目前擁有 <strong>${p.gold.toLocaleString()} 兩</strong>｜每位副將疊加 <strong>60% 六維</strong>，閒置時可出戰攻城單挑，派駐可提升城防與稅收！
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3 max-h-[62vh] overflow-y-auto pr-1">${cardsHtml}</div>
+      <div class="text-center">
+        <button type="button" onclick="closeModal()" class="px-5 py-2 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold cursor-pointer">暫不招募</button>
+      </div>
+    </div>
+  `);
+}
+
+function confirmRecruit(charId, cost) {
+  const p = gameState.players[gameState.currentTurn];
+  const dep = CHARACTERS.find(c => c.id === charId);
+  if (!dep || p.gold < cost) return;
+  p.gold -= cost;
+  p.deputies.push(dep);
+  const desc = `${p.char.name}花費 ${cost.toLocaleString()} 兩擺下酒席，成功招募【${dep.title}・${dep.name}】為副將（現有 ${p.deputies.length} 名副將），軍團戰力大增！`;
+  logMsg(`🤝 ${desc}`);
+  closeModal();
+  updateAllUI();
+  showEventBroadcast(p, `🤝 招賢納士・${dep.name}入夥！`, desc, '#2f855a', 2400);
+}
+
+function recruitRandomDeputy(player, isFree) {
+  const usedIds = new Set();
+  gameState.players.forEach(pl => {
+    usedIds.add(pl.char.id);
+    pl.deputies.forEach(d => usedIds.add(d.id));
+  });
+  const pool = CHARACTERS.filter(c => !usedIds.has(c.id));
+  if (pool.length === 0) {
+    changeGold(player, 400);
+    return;
+  }
+  const dep = pool[Math.floor(Math.random() * pool.length)];
+  player.deputies.push(dep);
+  const desc = `【${dep.title}・${dep.name}】仰慕${player.char.name}大名，連夜打包行李投靠成為副將（現有 ${player.deputies.length} 名副將）！`;
+  logMsg(`🎊 ${desc}`);
+  showEventBroadcast(player, `🎊 好漢投靠・${dep.name}來投！`, desc, '#2f855a', 2400);
+}
+
+/**
+ * ============================================================================
+ * 八、 計謀卡片系統與回合流轉
+ * ============================================================================
+ */
+function giveRandomSchemeCard(player) {
+  if (player.hand.length >= 5) return;
+  const card = SCHEME_CARDS[Math.floor(Math.random() * SCHEME_CARDS.length)];
+  player.hand.push({ ...card });
+}
+
+function useSchemeCard(index) {
+  const p = gameState.players[gameState.currentTurn];
+  if (!p || p.isAI || gameState.isBusy || gameState.hasRolled) return;
+  const card = p.hand.splice(index, 1)[0];
+  if (!card) return;
+  executeSchemeEffect(p, card);
+  updateAllUI();
+}
+
+function executeSchemeEffect(player, card, onComplete = null) {
+  const rivals = gameState.players.filter(op => op.id !== player.id && !op.bankrupt);
+  const richest = [...rivals].sort((a, b) => b.gold - a.gold)[0];
+  const bonus = player.char.id === 'wuyong' ? 100 : 0;
+  let resultSummary = card.desc;
+
+  logMsg(`🃏 ${player.char.name}施展計謀卡【${card.name}】！`);
+
+  if (card.action === 'steal_gold' && richest) {
+    const amt = Math.min(Math.max(0, richest.gold), 350 + bonus);
+    richest.gold -= amt;
+    player.gold += amt;
+    resultSummary = `成功向${richest.char.name}情緒勒索/敲詐得手 ${amt} 兩銀兩！`;
+    logMsg(`💰 ${resultSummary}`);
+  } else if (card.action === 'teleport_start') {
+    player.pos = 0;
+    player.gold += 650 + bonus;
+    renderPlayerTokens();
+    resultSummary = `一記蹴鞠烏龍球把${player.char.name}踢回東京開封府，獲賠 ${650 + bonus} 兩！`;
+    logMsg(`🚀 ${resultSummary}`);
+  } else if (card.action === 'damage_gold' && richest) {
+    const amt = 350 + bonus;
+    resultSummary = `黑旋風無差別砍樹嚇壞${richest.char.name}，丟下 ${amt} 兩醫藥費逃跑！`;
+    logMsg(`🪓 ${resultSummary}`);
+    changeGold(richest, -amt);
+  } else if (card.action === 'free_pass') {
+    player.freePass = true;
+    resultSummary = `${player.char.name}獲得「隱身通行令」，下次踩中敵城免付過路費！`;
+    logMsg(`🎭 ${resultSummary}`);
+  } else if (card.action === 'burn_building') {
+    const enemyCities = BOARD_TILES.filter(t => t.owner !== null && t.owner !== player.id && t.level > 0);
+    if (enemyCities.length > 0) {
+      const target = enemyCities[Math.floor(Math.random() * enemyCities.length)];
+      target.level--;
+      renderBoard();
+      resultSummary = `魯智深醉酒「倒拔垂楊柳」，把【${target.name}】建築當樹拔掉降為 ${target.level} 級！`;
+      logMsg(`🌳 ${resultSummary}`);
+    } else if (richest) {
+      const fee = Math.min(250, Math.max(0, richest.gold));
+      richest.gold -= fee;
+      player.gold += fee;
+      resultSummary = `敵方尚無高級建築，花和尚順手拆走${richest.char.name} ${fee} 兩建材費！`;
+      logMsg(`🌳 ${resultSummary}`);
+    }
+  } else if (card.action === 'all_pay_me') {
+    let totalCollected = 0;
+    rivals.forEach(r => {
+      const pay = Math.min(220, Math.max(0, r.gold));
+      r.gold -= pay;
+      totalCollected += pay;
+    });
+    player.gold += totalCollected;
+    resultSummary = `武大郎炊餅直銷大成功！眾好漢被迫買單，共進帳 ${totalCollected} 兩！`;
+    logMsg(`🥯 ${resultSummary}`);
+  } else if (card.action === 'gain_gold_450') {
+    player.gold += 450;
+    resultSummary = `燕青開直播吹笛秀才藝，汴梁榜一大哥狂刷火箭打賞 450 兩！`;
+    logMsg(`🎵 ${resultSummary}`);
+  } else if (card.action === 'stun_rival' && richest) {
+    const fine = Math.min(300, Math.max(0, richest.gold));
+    richest.gold -= fine;
+    player.gold += fine;
+    resultSummary = `潘金蓮開窗竹竿精準砸中${richest.char.name}，賠付 ${fine} 兩醫藥費！`;
+    logMsg(`🎋 ${resultSummary}`);
+  } else if (card.action === 'steal_card' && richest) {
+    if (richest.hand.length > 0) {
+      const stolen = richest.hand.pop();
+      if (player.hand.length < 5) player.hand.push(stolen);
+      resultSummary = `時遷半夜偷雞順手摸走${richest.char.name}的計謀卡【${stolen.name}】與 200 兩私房錢！`;
+      logMsg(`🐓 ${resultSummary}`);
+    } else {
+      resultSummary = `時遷摸進營帳沒找到手牌，順手牽走${richest.char.name} 200 兩私房錢！`;
+    }
+    const g = Math.min(200, Math.max(0, richest.gold));
+    richest.gold -= g;
+    player.gold += g;
+  } else if (card.action === 'draw_two') {
+    giveRandomSchemeCard(player);
+    giveRandomSchemeCard(player);
+    resultSummary = `吳用搖著鵝毛扇裝神弄鬼，憑空摸出 2 張計謀卡！`;
+    logMsg(`🪶 ${resultSummary}`);
+  } else if (card.action === 'extra_steps') {
+    resultSummary = `戴宗雙腿貼滿四張盜版甲馬符咒，無視限速額外狂奔 6 步！`;
+    gameState.hasRolled = true;
+    gameState.isBusy = true;
+    updateAllUI();
+    showEventBroadcast(player, `🃏 施放計謀【${card.name}】`, resultSummary, '#27647b', 1800, () => {
+      movePlayerStepByStep(player, 6);
+    });
+    return;
+  }
+
+  updatePlayersSidebar();
+  showEventBroadcast(player, `🃏 施放計謀【${card.name}】`, resultSummary, '#27647b', 2200, onComplete);
+}
+
+function sendToJail(player) {
+  const stats = getTotalStats(player);
+  if (stats.pol >= 92 || ['chaijin','peixuan','tongguan','sutaishou'].includes(player.char.id)) {
+    logMsg(`📜 ${player.char.name}亮出免死金牌或高官官印，官差嚇得當場放人！`);
+    return;
+  }
+  player.pos = 14;
+  player.jailTurns = 1;
+  renderPlayerTokens();
+}
+
+function changeGold(player, delta) {
+  player.gold += delta;
+  updatePlayersSidebar();
+  checkBankruptcy(player);
+}
+
+function checkBankruptcy(player) {
+  if (player.gold < 0 && !player.bankrupt) {
+    if (player.char.id === 'wudalang') {
+      player.gold = 300;
+      logMsg(`🥯 武大郎連夜趕製三百籠炊餅全數售罄，奇蹟般起死回生保留 300 兩！`);
+      updatePlayersSidebar();
+      return;
+    }
+    player.bankrupt = true;
+    player.gold = 0;
+    player.deputies = [];
+    BOARD_TILES.forEach(t => {
+      if (t.owner === player.id) {
+        t.owner = null;
+        t.level = 0;
+        t.garrison = [];
+      }
+    });
+    logMsg(`💀 ${player.char.name}銀兩耗盡宣告破產，名下城池與副將全數解散充公！`);
+    renderBoard();
+    updatePlayersSidebar();
+    checkWinCondition();
+  }
+}
+
+function checkWinCondition() {
+  if (gameState.gameOver) return true;
+  const alive = gameState.players.filter(p => !p.bankrupt);
+  if (alive.length === 1) {
+    declareWinner(alive[0], '橫掃北宋群雄，成為唯一霸主！');
+    return true;
+  }
+
+  for (const p of alive) {
+    const ownedCities = BOARD_TILES.filter(t => t.owner === p.id);
+    const netWorth = p.gold + ownedCities.reduce((sum, t) => sum + t.price + t.level * Math.round(t.price * 0.5), 0);
+    if (netWorth >= gameState.winGoal) {
+      declareWinner(p, `總資產高達 ${netWorth.toLocaleString()} 兩，率先達成稱霸目標！`);
+      return true;
+    }
+  }
+  return false;
+}
+
+function declareWinner(winner, reason) {
+  clearPendingAITimer();
+  dismissEventBroadcast();
+  gameState.gameOver = true;
+  gameState.isBusy = true;
+  openModal(`
+    <div class="text-center py-2">
+      <div class="text-4xl mb-2">🏆</div>
+      <h2 class="font-title text-3xl text-[#8c1d1a]">大宋群雄・霸業已成！</h2>
+      <div class="my-3 flex flex-col items-center">
+        ${renderCharacterSVG(winner.char, 80)}
+        <div class="font-title text-2xl font-bold text-[#231d18] mt-2">${winner.char.title}・${winner.char.name}</div>
+        <p class="text-sm text-[#52473c] mt-1">${reason}</p>
+      </div>
+      <button type="button" onclick="returnToSetup()" class="seal-btn px-6 py-2.5 rounded-xl font-title text-lg mt-2">
+        🏯 返回聚義廳再戰一局
+      </button>
+    </div>
+  `);
+}
+
+function endTurn() {
+  if (gameState.gameOver) return;
+  if (checkWinCondition()) return;
+
+  const finishedP = gameState.players[gameState.currentTurn];
+  if (finishedP && !finishedP.bankrupt) {
+    if (finishedP.char.id === 'andaoquan') finishedP.gold += 200;
+    if (finishedP.char.id === 'songqing') finishedP.gold += 220;
+    if (finishedP.char.id === 'zhangqing_veg') finishedP.gold += 180;
+    if (finishedP.char.id === 'wudalang') finishedP.gold += 280;
+  }
+
+  let next = (gameState.currentTurn + 1) % gameState.players.length;
+  let guard = 0;
+  while (gameState.players[next].bankrupt && guard < 6) {
+    next = (next + 1) % gameState.players.length;
+    guard++;
+  }
+
+  if (next <= gameState.currentTurn) {
+    gameState.roundCount = (gameState.roundCount || 1) + 1;
+  }
+
+  gameState.currentTurn = next;
+  gameState.isBusy = false;
+  gameState.hasRolled = false;
+
+  const nextP = gameState.players[next];
+  if (nextP && !nextP.bankrupt && Math.random() < 0.35) {
+    giveRandomSchemeCard(nextP);
+  }
+
+  renderBoard();
+  updateAllUI();
+
+  if (nextP && nextP.isAI && !gameState.gameOver) {
+    clearPendingAITimer();
+    gameState.aiTimer = setTimeout(runAITurn, 850);
+  }
+}
+
+function runAITurn() {
+  const ai = gameState.players[gameState.currentTurn];
+  if (!ai || !ai.isAI || gameState.gameOver || gameState.isBusy || gameState.hasRolled) return;
+
+  if (ai.gold >= 1600 && Math.random() < 0.45) {
+    const usedIds = new Set();
+    gameState.players.forEach(pl => {
+      usedIds.add(pl.char.id);
+      pl.deputies.forEach(d => usedIds.add(d.id));
+    });
+    const pool = CHARACTERS.filter(c => !usedIds.has(c.id));
+    if (pool.length > 0) {
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const cost = Math.round((pick.str + pick.int + pick.cha + pick.pol) * 1.3);
+      if (ai.gold >= cost + 1000) {
+        ai.gold -= cost;
+        ai.deputies.push(pick);
+        const desc = `${ai.char.name}擺酒招賢，成功招募【${pick.title}・${pick.name}】為副將（現有 ${ai.deputies.length} 名副將）！`;
+        logMsg(`🤝 ${desc}`);
+        updatePlayersSidebar();
+        showEventBroadcast(ai, `🤝 AI招賢納士・${pick.name}入夥`, desc, '#2f855a', 2100, () => {
+          aiUseCardOrRoll(ai);
+        });
+        return;
+      }
+    }
+  }
+
+  aiUseCardOrRoll(ai);
+}
+
+function aiUseCardOrRoll(ai) {
+  if (gameState.gameOver || gameState.hasRolled) return;
+  if (ai.hand.length > 0 && Math.random() < 0.4) {
+    const card = ai.hand.pop();
+    updateHandCardsUI();
+    executeSchemeEffect(ai, card, () => {
+      if (!gameState.hasRolled && !gameState.gameOver) handleRollDice();
+    });
+    return;
+  }
+  handleRollDice();
+}
+
+/**
+ * ============================================================================
+ * 九、 彈窗、江湖寶典與全玩家事件快報公告窗
+ * ============================================================================
+ */
+function showCardDrawModal(category, colorHex, title, desc, onConfirm, isAI) {
+  if (isAI) {
+    const curP = gameState.players[gameState.currentTurn];
+    logMsg(`🎴 [AI] 抽中${category}【${title}】：${desc}`);
+    showEventBroadcast(curP, `🎴 ${category}【${title}】`, desc, colorHex, 2600, () => {
+      onConfirm();
+    });
+    return;
+  }
+  openModal(`
+    <div class="card-reveal text-center">
+      <div class="inline-block px-3 py-1 rounded-full text-xs font-bold text-white mb-2" style="background:${colorHex}">
+        ${category}
+      </div>
+      <div class="border-2 border-[#231d18] rounded-xl p-4 bg-[#fdf8ee] my-2 shadow-inner">
+        <div class="text-3xl mb-2">📜</div>
+        <h3 class="font-title text-2xl text-[#8c1d1a] mb-2">${title}</h3>
+        <p class="text-sm text-[#231d18] leading-relaxed">${desc}</p>
+      </div>
+      <button type="button" id="card-confirm-btn" class="seal-btn px-6 py-2 rounded-xl font-bold mt-3">遵命接旨</button>
+    </div>
+  `);
+  document.getElementById('card-confirm-btn').onclick = () => {
+    closeModal();
+    onConfirm();
+  };
+}
+
+function openCodexModal() {
+  openModal(`
+    <div>
+      <h3 class="font-title text-2xl text-[#8c1d1a] text-center border-b-2 border-[#cbbba0] pb-2 mb-3">
+        📜 《爆笑水滸傳大富翁》江湖寶典
+      </h3>
+      <div class="space-y-3 text-xs sm:text-sm text-[#231d18] max-h-[65vh] overflow-y-auto pr-1">
+        <div class="bg-[#f4ebd8] p-3 rounded-xl border border-[#cbbba0]">
+          <h4 class="font-bold text-[#8c1d1a] mb-1">1. 六維屬性與副將疊加</h4>
+          <p>每位角色擁有 <strong>武力、智力、魅力、政治、統御、防禦</strong> 六項數值。副將招募<strong>人數不限</strong>，每位副將提供 <strong>60%</strong> 屬性疊加。每座城池最多駐守 <strong>3 名武將</strong>（派遣駐守靜默執行不彈窗）：以<strong>政治 40 為底線</strong>，每超過 +5 點使過路費加成 <strong>+2%</strong>；城防值為駐守武將<strong>武力 + 統御 + 智力</strong>（另計基礎與建築防禦）。</p>
+        </div>
+        <div class="bg-[#f4ebd8] p-3 rounded-xl border border-[#cbbba0]">
+          <h4 class="font-bold text-[#2f855a] mb-1">2. 攻城戰四大抉擇、三回合單挑與 30% 俘虜</h4>
+          <p><strong>武將單挑僅限攻城戰觸發</strong>（同格相遇只會喝茶聊八卦）：攻方僅能從<strong>尚未派駐城池的閒置副將</strong>挑選（不含主公與已駐城副將），守方僅能從<strong>駐守該城池的武將</strong>挑選。採<strong>三戰兩勝制</strong>，真人玩家每回合自選<strong>攻擊（武力）</strong>或<strong>防守（防禦力）</strong>。攻城獲勝有 <strong>30% 機率</strong>俘虜輸家駐守該城武將中隨機 1 人！</p>
+        </div>
+        <div class="bg-[#f4ebd8] p-3 rounded-xl border border-[#cbbba0]">
+          <h4 class="font-bold text-[#2b6cb0] mb-1">3. 北宋城池地價、存讀檔與一鍵安裝</h4>
+          <p>起始資金 <strong>10,000 兩</strong>（富豪特技 11,500 兩），地價 <strong>1,300～2,000 兩</strong>，同區壟斷過路費 <strong>×1.3 倍</strong>。支援 3 個本地存檔槽與 <code>.json</code> 檔案匯出／匯入，並可點擊「📲 一鍵安裝」建立桌面或手機主畫面捷徑。</p>
+        </div>
+      </div>
+      <div class="text-center mt-4">
+        <button type="button" onclick="closeModal()" class="seal-btn px-6 py-2 rounded-xl font-bold">閱畢返回</button>
+      </div>
+    </div>
+  `);
+}
+
+function logMsg(text) {
+  const logBox = document.getElementById('battle-log');
+  if (!logBox) return;
+  const entry = document.createElement('div');
+  entry.className = 'border-b border-[#e6d7b9] pb-0.5';
+  entry.textContent = text;
+  logBox.prepend(entry);
+}
+
+function openModal(html) {
+  const overlay = document.getElementById('modal-overlay');
+  const box = document.getElementById('modal-box');
+  box.innerHTML = html;
+  overlay.classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast-banner');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+let _broadcastTimer = null;
+let _broadcastCallback = null;
+
+function showEventBroadcast(player, title, desc, badgeColor = '#8c1d1a', duration = 2500, onDone = null) {
+  const box = document.getElementById('event-broadcast');
+  const card = document.getElementById('event-broadcast-card');
+  const badge = document.getElementById('eb-badge');
+  const actorTag = document.getElementById('eb-actor-tag');
+  const avatar = document.getElementById('eb-avatar');
+  const titleEl = document.getElementById('eb-title');
+  const descEl = document.getElementById('eb-desc');
+  const progress = document.getElementById('eb-progress');
+
+  if (!box || !player) {
+    if (onDone) onDone();
+    return;
+  }
+
+  clearTimeout(_broadcastTimer);
+  _broadcastCallback = onDone;
+
+  badge.style.backgroundColor = badgeColor;
+  badge.textContent = player.isAI ? '🤖 AI動態快報' : '👤 玩家事件快報';
+  actorTag.textContent = `${player.char.title}・${player.char.name}`;
+  avatar.innerHTML = renderCharacterSVG(player.char, 54);
+  titleEl.textContent = title;
+  descEl.textContent = desc;
+
+  box.classList.remove('hidden');
+  card.classList.remove('event-banner-show');
+  void card.offsetWidth;
+  card.classList.add('event-banner-show');
+
+  progress.style.animation = 'none';
+  void progress.offsetWidth;
+  progress.style.animation = `shrinkProgress ${duration}ms linear forwards`;
+
+  _broadcastTimer = setTimeout(() => {
+    dismissEventBroadcast();
+  }, duration);
+}
+
+function dismissEventBroadcast() {
+  const box = document.getElementById('event-broadcast');
+  if (box) box.classList.add('hidden');
+  clearTimeout(_broadcastTimer);
+  const cb = _broadcastCallback;
+  _broadcastCallback = null;
+  if (typeof cb === 'function') {
+    cb();
+  }
+}
+
+function onTileClick(tileId) {
+  const tile = BOARD_TILES[tileId];
+  if (!tile) return;
+  const curP = gameState.players[gameState.currentTurn];
+  if (tile.type === 'city' && tile.owner !== null && curP && tile.owner === curP.id && !curP.isAI && !gameState.isBusy) {
+    openOwnCityManageModal(tile.id, false);
+    return;
+  }
+  const owner = tile.owner !== null ? gameState.players[tile.owner] : null;
+  const toll = owner ? calculateTileToll(tile) : 0;
+  const gDef = owner ? calculateGarrisonDefense(tile) : 0;
+  const polPct = owner ? Math.round(calculateGarrisonPolBonusRate(tile) * 100) : 0;
+
+  openModal(`
+    <div class="text-center">
+      <div class="inline-block px-3 py-0.5 rounded-full text-xs font-bold text-white mb-1" style="background:${tile.color}">${tile.region}</div>
+      <h3 class="font-title text-2xl text-[#8c1d1a]">📍 【${tile.name}】</h3>
+      <p class="text-xs sm:text-sm text-[#52473c] mt-1">${tile.desc}</p>
+      ${tile.type === 'city' ? `
+        <div class="bg-[#f4ebd8] rounded-xl p-3 my-3 border border-[#cbbba0] text-xs sm:text-sm space-y-1">
+          <div>起始地價：<strong>${tile.price.toLocaleString()} 兩</strong></div>
+          <div>目前城主：<strong>${owner ? `${owner.char.name} (${getBuildingTitle(tile, owner)})` : '無主空地'}</strong></div>
+          ${owner ? `
+            <div>過路費：<strong>${toll.toLocaleString()} 兩</strong> (駐將政治加成 +${polPct}%)</div>
+            <div>城防總值：<strong>${gDef}</strong>｜駐將：<strong>${tile.garrison && tile.garrison.length ? tile.garrison.map(g=>g.name).join('、') : '無'}</strong></div>
+          ` : ''}
+        </div>
+      ` : ''}
+      <button type="button" onclick="closeModal()" class="seal-btn px-6 py-2 rounded-xl font-bold mt-2">關閉</button>
+    </div>
+  `);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initSetupScreen();
+});
+</script>
+</body>
+</html>
