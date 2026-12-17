@@ -7,6 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="水滸大富翁" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
   <title>爆笑水滸傳大富翁 - 北宋群雄爭霸</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -468,50 +471,12 @@
 let deferredInstallPrompt = null;
 
 function setupOneClickInstallPWA() {
+  // 實體 PWA：manifest.webmanifest + sw.js（離線安裝）
   try {
-    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-      <rect width="512" height="512" rx="96" fill="#231d18"/>
-      <rect x="28" y="28" width="456" height="456" rx="76" fill="#b92b27" stroke="#f7dca8" stroke-width="14"/>
-      <text x="256" y="330" font-size="250" font-weight="900" text-anchor="middle" fill="#fdf8ee" font-family="serif">替</text>
-      <text x="256" y="438" font-size="52" font-weight="700" text-anchor="middle" fill="#f7dca8" font-family="sans-serif">水滸大富翁</text>
-    </svg>`;
-    const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-
-    const appleIcon = document.createElement('link');
-    appleIcon.rel = 'apple-touch-icon';
-    appleIcon.href = iconUrl;
-    document.head.appendChild(appleIcon);
-
-    const manifestObj = {
-      name: '爆笑水滸傳大富翁 - 北宋群雄爭霸',
-      short_name: '水滸大富翁',
-      description: '128位水滸全角色・六維屬性・攻城單挑・北宋40格大富翁',
-      start_url: location.href,
-      display: 'standalone',
-      background_color: '#f4ebd8',
-      theme_color: '#231d18',
-      icons: [
-        { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
-      ]
-    };
-    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-    const manifestLink = document.createElement('link');
-    manifestLink.rel = 'manifest';
-    manifestLink.href = URL.createObjectURL(manifestBlob);
-    document.head.appendChild(manifestLink);
-
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-      const swCode = `
-        const CACHE_NAME = 'shuihu-monopoly-v1';
-        self.addEventListener('install', e => self.skipWaiting());
-        self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-        self.addEventListener('fetch', e => {
-          e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
-        });
-      `;
-      const swBlob = new Blob([swCode], { type: 'application/javascript' });
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
     }
   } catch (e) {}
 

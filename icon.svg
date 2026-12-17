@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#231d18"/>
+  <rect x="28" y="28" width="456" height="456" rx="76" fill="#b92b27" stroke="#f7dca8" stroke-width="14"/>
+  <text x="256" y="330" font-size="250" font-weight="900" text-anchor="middle" fill="#fdf8ee" font-family="'Noto Serif TC','PMingLiU',serif">替</text>
+  <text x="256" y="438" font-size="52" font-weight="700" text-anchor="middle" fill="#f7dca8" font-family="'Noto Sans TC',sans-serif">水滸大富翁</text>
+</svg>
