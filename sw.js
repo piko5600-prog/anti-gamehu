@@ -1,5 +1,5 @@
 // 爆笑水滸傳大富翁 — 離線快取
-const CACHE_NAME = 'shuihu-monopoly-v3';
+const CACHE_NAME = 'shuihu-monopoly-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
