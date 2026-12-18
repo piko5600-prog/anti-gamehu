@@ -297,6 +297,9 @@
         <button type="button" id="btn-codex" class="px-3 py-1.5 rounded-lg bg-[#3b3129] hover:bg-[#4e4137] border border-[#8c7355] text-xs sm:text-sm font-bold text-[#f7dca8] transition cursor-pointer">
           📜 水滸圖鑑與規則
         </button>
+        <button type="button" id="btn-hero-codex" class="px-3 py-1.5 rounded-lg bg-[#3b3129] hover:bg-[#4e4137] border border-[#8c7355] text-xs sm:text-sm font-bold text-[#f7dca8] transition cursor-pointer">
+          🖼️ 武將圖鑑
+        </button>
         <button type="button" id="btn-restart" class="hidden px-3 py-1.5 rounded-lg bg-[#6e1c19] hover:bg-[#8c231f] border border-[#d67c79] text-xs sm:text-sm font-bold text-white transition cursor-pointer">
           🔄 重開戰局
         </button>
@@ -1348,6 +1351,7 @@ function initSetupScreen() {
   document.getElementById('btn-randomize-all').addEventListener('click', randomizeAllSlots);
   document.getElementById('roster-search').addEventListener('input', () => renderRosterCards(currentFilter));
   document.getElementById('btn-codex').addEventListener('click', openCodexModal);
+  document.getElementById('btn-hero-codex').addEventListener('click', openHeroCodexModal);
   document.getElementById('btn-restart').addEventListener('click', confirmRestart);
   document.getElementById('btn-save-game').addEventListener('click', () => openSaveLoadModal('save'));
   document.getElementById('btn-load-game').addEventListener('click', () => openSaveLoadModal('load'));
@@ -3750,6 +3754,73 @@ function showCardDrawModal(category, colorHex, title, desc, onConfirm, isAI) {
     closeModal();
     onConfirm();
   };
+}
+
+
+let heroCodexFilter = 'all';
+let heroCodexSort = 'star';
+function heroCodexFiltered() {
+  const q = (document.getElementById('hero-codex-search')?.value || '').trim();
+  let list = CHARACTERS.filter(c => {
+    if (heroCodexFilter === 'tiangang' && c.faction !== 'tiangang') return false;
+    if (heroCodexFilter === 'disha' && c.faction !== 'disha') return false;
+    if (heroCodexFilter === 'court' && c.camp !== 'court') return false;
+    if (q && !(c.name.includes(q) || c.title.includes(q) || c.star.includes(q) || c.skillName.includes(q))) return false;
+    return true;
+  });
+  const key = { str:'str', int:'int', cha:'cha', pol:'pol', cmd:'cmd', def:'def' }[heroCodexSort];
+  if (key) list = [...list].sort((a,b) => b[key] - a[key]);
+  else if (heroCodexSort === 'total') list = [...list].sort((a,b) => (b.str+b.int+b.cha+b.pol+b.cmd+b.def) - (a.str+a.int+a.cha+a.pol+a.cmd+a.def));
+  return list;
+}
+function renderHeroCodex() {
+  const box = document.getElementById('hero-codex-grid');
+  if (!box) return;
+  const list = heroCodexFiltered();
+  const cnt = document.getElementById('hero-codex-count');
+  if (cnt) cnt.textContent = `共 ${list.length} 位`;
+  const statCell = (label, v) => `<div class="flex items-center gap-1"><span class="w-6 shrink-0 text-[#8c7355]">${label}</span><div class="flex-1 h-1.5 bg-[#e7dcc3] rounded"><div class="h-full rounded" style="width:${Math.min(100,v)}%;background:#b03a2e;"></div></div><span class="w-6 text-right font-bold">${v}</span></div>`;
+  box.innerHTML = list.length ? list.map(c => `
+    <div class="bg-[#fbf5e6] border border-[#cbbba0] rounded-xl p-2 flex gap-2">
+      <div class="shrink-0">${renderCharacterSVG(c, 64)}</div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-baseline gap-1 flex-wrap">
+          <span class="font-title font-bold text-[#8c1d1a]">${c.name}</span>
+          <span class="text-[10px] text-[#8c7355]">${c.star}・${c.title}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] mt-1">
+          ${statCell('武力', c.str)}${statCell('智力', c.int)}${statCell('魅力', c.cha)}${statCell('政治', c.pol)}${statCell('統御', c.cmd)}${statCell('防禦', c.def)}
+        </div>
+        <div class="text-[10px] mt-1 leading-snug"><span class="font-bold text-[#2b6cb0]">特技「${c.skillName}」</span><span class="text-[#5b4a36]">${c.skillDesc}</span></div>
+      </div>
+    </div>`).join('')
+  : '<div class="col-span-full text-center text-sm text-[#8c7355] py-6">找不到符合的武將</div>';
+}
+function setHeroCodexFilter(f) { heroCodexFilter = f; document.querySelectorAll('.hero-codex-chip').forEach(b => b.classList.toggle('ring-2', b.dataset.f === f)); renderHeroCodex(); }
+function setHeroCodexSort(v) { heroCodexSort = v; renderHeroCodex(); }
+function openHeroCodexModal() {
+  heroCodexFilter = 'all'; heroCodexSort = 'star';
+  openModal(`
+    <div>
+      <h3 class="font-title text-2xl text-[#8c1d1a] text-center border-b-2 border-[#cbbba0] pb-2 mb-3">🖼️ 武將圖鑑 <span id="hero-codex-count" class="text-sm text-[#8c7355]"></span></h3>
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <input id="hero-codex-search" type="text" placeholder="搜尋姓名、綽號、星號、特技…" class="flex-1 min-w-[140px] px-3 py-1.5 rounded-lg border border-[#cbbba0] bg-[#fffdf7] text-sm" oninput="renderHeroCodex()" />
+        <select onchange="setHeroCodexSort(this.value)" class="px-2 py-1.5 rounded-lg border border-[#cbbba0] bg-[#fffdf7] text-sm">
+          <option value="star">依星序</option><option value="total">綜合最高</option><option value="str">武力最高</option><option value="int">智力最高</option><option value="cmd">統御最高</option><option value="cha">魅力最高</option><option value="pol">政治最高</option><option value="def">防禦最高</option>
+        </select>
+      </div>
+      <div class="flex gap-2 mb-3">
+        <button type="button" data-f="all" onclick="setHeroCodexFilter('all')" class="hero-codex-chip ring-2 px-3 py-1 rounded-full bg-[#8c1d1a] text-white text-xs font-bold">全部 128</button>
+        <button type="button" data-f="tiangang" onclick="setHeroCodexFilter('tiangang')" class="hero-codex-chip px-3 py-1 rounded-full bg-[#3b3129] text-[#f7dca8] text-xs font-bold">天罡 36</button>
+        <button type="button" data-f="disha" onclick="setHeroCodexFilter('disha')" class="hero-codex-chip px-3 py-1 rounded-full bg-[#3b3129] text-[#f7dca8] text-xs font-bold">地煞 72</button>
+        <button type="button" data-f="court" onclick="setHeroCodexFilter('court')" class="hero-codex-chip px-3 py-1 rounded-full bg-[#3b3129] text-[#f7dca8] text-xs font-bold">朝廷・其他 20</button>
+      </div>
+      <div id="hero-codex-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-[62vh] overflow-y-auto pr-1"></div>
+      <div class="text-center mt-4">
+        <button type="button" onclick="closeModal()" class="seal-btn px-6 py-2 rounded-xl font-bold">閱畢返回</button>
+      </div>
+    </div>`);
+  renderHeroCodex();
 }
 
 function openCodexModal() {
