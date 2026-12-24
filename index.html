@@ -191,15 +191,25 @@
     .map-board { position:relative; width:100%; max-width:760px; margin:0 auto; aspect-ratio:4/5; border:3px solid #2b231d; border-radius:14px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,.35); background:#e8dcc0; }
     .map-board img.map-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
     .map-route { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-    .map-marker { position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; cursor:pointer; z-index:5; width:52px; }
+    .map-marker { position:absolute; width:0; height:0; cursor:pointer; z-index:5; }
     .map-marker:hover { z-index:40; }
-    .map-pin { width:15px; height:15px; border-radius:50%; border:2.5px solid #fffdf7; box-shadow:0 1px 4px rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; font-size:8px; color:#fff; font-weight:900; flex:none; }
-    .map-label { margin-top:1px; background:rgba(35,29,24,.88); color:#f7dca8; border:1px solid rgba(247,220,168,.65); border-radius:5px; padding:0 3px; font-size:8.5px; font-weight:900; line-height:1.25; white-space:nowrap; text-align:center; }
-    .map-label .map-price { display:block; font-size:7.5px; color:#fff; font-weight:700; }
-    .map-marker .tile-tokens { display:flex; gap:1px; justify-content:center; min-height:0; margin-top:1px; }
+    .map-pin { position:absolute; left:0; top:0; transform:translate(-50%,-50%); width:19px; height:19px; border-radius:50%; border:2.5px solid #fffdf7; box-shadow:0 1px 5px rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; font-size:9px; color:#fff; font-weight:900; }
+    .map-label { position:absolute; left:0; top:11px; transform:translateX(-50%); background:rgba(35,29,24,.92); color:#f7dca8; border:1.5px solid rgba(247,220,168,.85); border-radius:5px; padding:0 3px; font-size:9.5px; font-weight:900; line-height:1.3; white-space:nowrap; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.45); }
+    .map-label.up { top:auto; bottom:11px; }
+    .map-label.side-l { transform:translateX(-88%); }
+    .map-label.side-r { transform:translateX(-12%); }
+    .map-label .map-price { display:block; font-size:8px; color:#fff; font-weight:700; }
+    .map-marker .tile-tokens { position:absolute; left:0; bottom:8px; transform:translateX(-50%); display:flex; align-items:flex-end; justify-content:center; pointer-events:none; z-index:20; }
+    .map-marker.label-up .tile-tokens { bottom:36px; }
+    .doll-token { position:relative; display:flex; flex-direction:column; align-items:center; margin:0 -3px; }
+    .doll-token img { height:27px; width:auto; max-width:26px; object-fit:contain; filter:drop-shadow(0 1px 1px rgba(0,0,0,.55)); }
+    .doll-token .doll-base { width:18px; height:6px; border-radius:50%; margin-top:-3px; border:1.5px solid #fffdf7; box-shadow:0 1px 2px rgba(0,0,0,.5); }
+    .doll-token.active-token img { animation:tokenBounce 0.9s infinite ease-in-out; }
     .map-marker.cur-here .map-pin { animation:mapPulse .7s ease-in-out infinite alternate; }
-    @keyframes mapPulse { from{transform:scale(1)} to{transform:scale(1.35)} }
-    .map-move-token { position:absolute; z-index:60; transform:translate(-50%,-90%); transition:left .18s linear, top .18s linear; pointer-events:none; }
+    @keyframes mapPulse { from{transform:translate(-50%,-50%) scale(1)} to{transform:translate(-50%,-50%) scale(1.35)} }
+    .map-move-token { position:absolute; z-index:60; transform:translate(-50%,-100%); transition:left .18s linear, top .18s linear; pointer-events:none; display:flex; flex-direction:column; align-items:center; }
+    .map-move-token img { height:32px; width:auto; max-width:30px; object-fit:contain; filter:drop-shadow(0 1px 1px rgba(0,0,0,.55)); }
+    .map-move-token .doll-base { width:20px; height:6px; border-radius:50%; margin-top:-3px; border:1.5px solid #fffdf7; }
     .map-controls { max-width:760px; margin:8px auto 0; }
     .board-center {
       grid-column: 2 / 11;
@@ -1828,13 +1838,17 @@ function getTurnHintText(curP) {
 }
 
 
-// 40 格地理座標（x%,y% 對位 AI 北宋地圖：北上南下，梁山泊水寨居東中、長江橫貫南、長安居西）
+// 40 格地理座標（x%,y% 對位新 AI 地圖：聚焦中原・山東・江南，左側不相干地形已去除，
+ // 地點間距拉開分散全圖；梁山泊落在東中水寨、太湖落在東南湖面）
 const TILE_GEO = [
- [49,38],[56,41],[44,45],[39,36],[62,39],[67,47],[59,47],[71,37],[78,44],[64,29],
- [55,26],[52,30],[46,24],[84,20],[63,22],[45,31],[41,19],[51,14],[65,10],[73,31],
- [37,59],[43,64],[52,59],[77,55],[66,53],[82,63],[76,67],[64,65],[57,52],[56,18],
- [63,87],[79,74],[68,80],[54,84],[71,69],[87,81],[23,44],[30,37],[15,19],[77,25]
+ [38,40],[46,34],[30,33],[22,43],[55,51],[66,40],[54,35],[74,31],[68,47],[51,26],
+ [42,19],[53,19],[34,24],[74,14],[38,30],[28,15],[18,8],[60,12],[66,20],[82,24],
+ [34,68],[43,74],[52,62],[76,59],[63,57],[86,64],[73,72],[61,69],[44,54],[86,36],
+ [60,90],[75,88],[54,81],[46,93],[86,77],[74,96],[10,50],[16,37],[12,22],[90,16]
 ];
+// 標籤放 pin 上方的地點（避開下方鄰近地點標籤重疊）
+const TILE_LABEL_UP = new Set([1,4,10,13,17,18,31,34,35]);
+const TILE_LABEL_SIDE = {1:'l',4:'l',5:'r',9:'r',10:'l',11:'r',13:'r',18:'l',26:'l',27:'l',12:'l'};
 function renderMapBoard(boardEl, curP) {
   const pts = TILE_GEO.map(g => g[0] + ',' + g[1]).join(' ') + ' ' + TILE_GEO[0][0] + ',' + TILE_GEO[0][1];
   const icons = {start:'🏯',chance:'🎴',fate:'🎲',jail:'⛓',special:'✨'};
@@ -1846,10 +1860,10 @@ function renderMapBoard(boardEl, curP) {
     const sub = tile.type === 'city'
       ? (owner ? `<span class="map-price" style="color:${owner.color==='#231d18'?'#ffd97a':owner.color}">過路${toll} ${'★'.repeat(tile.level+1)}</span>` : `<span class="map-price">${tile.price}兩</span>`)
       : '';
-    return `<div class="map-marker ${here?'cur-here':''}" data-tile="${tile.id}" onclick="onTileClick(${tile.id})"
+    return `<div class="map-marker ${here?'cur-here':''} ${TILE_LABEL_UP.has(tile.id)?'label-up':''}" data-tile="${tile.id}" onclick="onTileClick(${tile.id})"
       style="left:${g[0]}%;top:${g[1]}%" title="${tile.name} (${tile.region})">
       <div class="map-pin" style="background:${owner?owner.color:tile.color}">${icons[tile.type]||'🏯'}</div>
-      <div class="map-label">${tile.name}${sub}</div>
+      <div class="map-label ${TILE_LABEL_UP.has(tile.id)?'up':''} ${TILE_LABEL_SIDE[tile.id]?'side-'+TILE_LABEL_SIDE[tile.id]:''}">${tile.name}${sub}</div>
       <div id="tile-tokens-${tile.id}" class="tile-tokens"></div>
     </div>`;
   }).join('');
@@ -1982,6 +1996,13 @@ function renderBattleLog() {
   });
 }
 
+
+let PAINTED_DOLLS = {};
+function dollTokenHtml(p, isCur) {
+  const doll = PAINTED_DOLLS[p.char.id];
+  if (doll) return `<div class="doll-token ${isCur ? 'active-token' : ''}" title="${p.char.name} (${p.gold}兩)"><img src="${doll}" alt="${p.char.name}"><div class="doll-base" style="background:${p.color}"></div></div>`;
+  return null;
+}
 function renderPlayerTokens() {
   BOARD_TILES.forEach(t => {
     const box = document.getElementById(`tile-tokens-${t.id}`);
@@ -1993,6 +2014,8 @@ function renderPlayerTokens() {
     const box = document.getElementById(`tile-tokens-${p.pos}`);
     if (!box) return;
     const isCur = idx === gameState.currentTurn;
+    const dollHtml = dollTokenHtml(p, isCur);
+    if (dollHtml) { box.insertAdjacentHTML('beforeend', dollHtml); return; }
     const token = document.createElement('div');
     token.className = `w-4 h-4 sm:w-5 sm:h-5 rounded-full border-2 border-white shadow flex items-center justify-center text-[9px] sm:text-[10px] font-black text-white ${isCur ? 'active-token ring-2 ring-[#231d18]' : ''}`;
     token.style.backgroundColor = p.color;
@@ -2173,10 +2196,12 @@ function animateMapToken(player, fromPos, toPos) {
     const a = TILE_GEO[fromPos], b = TILE_GEO[toPos];
     if (!a || !b) return;
     const t = document.createElement('div');
-    t.className = 'map-move-token w-5 h-5 rounded-full border-2 border-white shadow flex items-center justify-center text-[10px] font-black text-white';
-    t.style.backgroundColor = player.color;
+    t.className = 'map-move-token';
     t.style.left = a[0] + '%'; t.style.top = a[1] + '%';
-    t.textContent = player.char.name[0];
+    const _doll = PAINTED_DOLLS[player.char.id];
+    t.innerHTML = _doll
+      ? `<img src="${_doll}" alt="${player.char.name}"><div class="doll-base" style="background:${player.color}"></div>`
+      : `<div class="w-5 h-5 rounded-full border-2 border-white shadow flex items-center justify-center text-[10px] font-black text-white" style="background:${player.color}">${player.char.name[0]}</div>`;
     board.appendChild(t);
     requestAnimationFrame(() => { t.style.left = b[0] + '%'; t.style.top = b[1] + '%'; });
     setTimeout(() => t.remove(), 210);
@@ -4017,6 +4042,15 @@ function loadProgressiveAssets() {
       };
       ms.onerror = function () {};
       document.head.appendChild(ms);
+      const ds = document.createElement('script');
+      ds.src = 'dolls.js'; ds.async = true;
+      ds.onload = function () {
+        if (window.__SHUIHU_DOLLS__) PAINTED_DOLLS = window.__SHUIHU_DOLLS__;
+        const gs2 = document.getElementById('game-screen');
+        if (gs2 && !gs2.classList.contains('hidden') && gameState.players.length > 0) renderBoard();
+      };
+      ds.onerror = function () {};
+      document.head.appendChild(ds);
     } catch (e) {}
   } catch (e) {}
 }
