@@ -1,5 +1,5 @@
 // 爆笑水滸傳大富翁 — 離線快取
-const CACHE_NAME = 'shuihu-monopoly-v8';
+const CACHE_NAME = 'shuihu-monopoly-v9';
 const NAV_TIMEOUT_MS = 2500;
 const NAV_NOCACHE_TIMEOUT_MS = 20000;
 const FALLBACK_HTML = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fallback</title></head>'
@@ -24,6 +24,7 @@ self.addEventListener('install', (event) => {
         // 頭像與音樂（assets.js）best-effort 預快取：與核心 addAll 分開，失敗不影響安裝；
         // 首次連網造訪後即可離線取得頭像與音樂（頁面載入時 runtime handler 也會快取一份）
         try { await cache.add('./assets.js'); } catch (e) {}
+        try { await cache.add('./maps.js'); } catch (e) {}
       })
       .then(() => self.skipWaiting())
   );

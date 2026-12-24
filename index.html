@@ -186,6 +186,21 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.35);
     }
 
+
+    /* AI 地圖棋盤 */
+    .map-board { position:relative; width:100%; max-width:760px; margin:0 auto; aspect-ratio:4/5; border:3px solid #2b231d; border-radius:14px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,.35); background:#e8dcc0; }
+    .map-board img.map-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .map-route { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .map-marker { position:absolute; transform:translate(-50%,-50%); display:flex; flex-direction:column; align-items:center; cursor:pointer; z-index:5; width:52px; }
+    .map-marker:hover { z-index:40; }
+    .map-pin { width:15px; height:15px; border-radius:50%; border:2.5px solid #fffdf7; box-shadow:0 1px 4px rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; font-size:8px; color:#fff; font-weight:900; flex:none; }
+    .map-label { margin-top:1px; background:rgba(35,29,24,.88); color:#f7dca8; border:1px solid rgba(247,220,168,.65); border-radius:5px; padding:0 3px; font-size:8.5px; font-weight:900; line-height:1.25; white-space:nowrap; text-align:center; }
+    .map-label .map-price { display:block; font-size:7.5px; color:#fff; font-weight:700; }
+    .map-marker .tile-tokens { display:flex; gap:1px; justify-content:center; min-height:0; margin-top:1px; }
+    .map-marker.cur-here .map-pin { animation:mapPulse .7s ease-in-out infinite alternate; }
+    @keyframes mapPulse { from{transform:scale(1)} to{transform:scale(1.35)} }
+    .map-move-token { position:absolute; z-index:60; transform:translate(-50%,-90%); transition:left .18s linear, top .18s linear; pointer-events:none; }
+    .map-controls { max-width:760px; margin:8px auto 0; }
     .board-center {
       grid-column: 2 / 11;
       grid-row: 2 / 11;
@@ -1812,6 +1827,91 @@ function getTurnHintText(curP) {
   return '輪到你了！可先「招賢納士」、使用計謀卡或點擊己方城池升級／調派守將（不結束回合），再點擊「擲骰前進」！';
 }
 
+
+// 40 格地理座標（x%,y% 對位 AI 北宋地圖：北上南下，梁山泊水寨居東中、長江橫貫南、長安居西）
+const TILE_GEO = [
+ [49,38],[56,41],[44,45],[39,36],[62,39],[67,47],[59,47],[71,37],[78,44],[64,29],
+ [55,26],[52,30],[46,24],[84,20],[63,22],[45,31],[41,19],[51,14],[65,10],[73,31],
+ [37,59],[43,64],[52,59],[77,55],[66,53],[82,63],[76,67],[64,65],[57,52],[56,18],
+ [63,87],[79,74],[68,80],[54,84],[71,69],[87,81],[23,44],[30,37],[15,19],[77,25]
+];
+function renderMapBoard(boardEl, curP) {
+  const pts = TILE_GEO.map(g => g[0] + ',' + g[1]).join(' ') + ' ' + TILE_GEO[0][0] + ',' + TILE_GEO[0][1];
+  const icons = {start:'🏯',chance:'🎴',fate:'🎲',jail:'⛓',special:'✨'};
+  const markers = BOARD_TILES.map(tile => {
+    const g = TILE_GEO[tile.id];
+    const owner = tile.owner !== null ? gameState.players[tile.owner] : null;
+    const toll = owner ? calculateTileToll(tile) : 0;
+    const here = curP && curP.pos === tile.id;
+    const sub = tile.type === 'city'
+      ? (owner ? `<span class="map-price" style="color:${owner.color==='#231d18'?'#ffd97a':owner.color}">過路${toll} ${'★'.repeat(tile.level+1)}</span>` : `<span class="map-price">${tile.price}兩</span>`)
+      : '';
+    return `<div class="map-marker ${here?'cur-here':''}" data-tile="${tile.id}" onclick="onTileClick(${tile.id})"
+      style="left:${g[0]}%;top:${g[1]}%" title="${tile.name} (${tile.region})">
+      <div class="map-pin" style="background:${owner?owner.color:tile.color}">${icons[tile.type]||'🏯'}</div>
+      <div class="map-label">${tile.name}${sub}</div>
+      <div id="tile-tokens-${tile.id}" class="tile-tokens"></div>
+    </div>`;
+  }).join('');
+  return `<div style="width:100%">
+    <div id="map-board" class="map-board">
+      <img class="map-bg" src="${window.__SHUIHU_MAP__}" alt="北宋地圖">
+      <svg class="map-route" viewBox="0 0 100 100" preserveAspectRatio="none">
+        <polyline points="${pts}" fill="none" stroke="rgba(185,43,39,.75)" stroke-width="0.55" stroke-dasharray="1.6 1.1" stroke-linejoin="round"/>
+      </svg>
+      ${markers}
+    </div>
+    <div class="map-controls">${renderCenterPanel(curP)}</div>
+  </div>`;
+}
+function renderCenterPanel(curP) {
+  return `
+    <div class="board-center p-2.5 sm:p-4 justify-between" style="grid-column:auto;grid-row:auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#cbbba0] pb-2">
+        <div class="flex items-center gap-2">
+          ${curP ? renderCharacterSVG(curP.char, 44) : ''}
+          <div>
+            <div class="text-[11px] font-bold text-[#8c1d1a]">第 ${gameState.roundCount || 1} 回合・${curP && curP.isAI ? '🤖 電腦AI' : '👤 真人玩家'}</div>
+            <div class="font-title text-lg sm:text-xl font-bold text-[#231d18]">
+              ${curP ? `${curP.char.title}・${curP.char.name}` : ''}
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btn-recruit-deputy" onclick="openRecruitModal()"
+                  ${!curP || curP.isAI || gameState.isBusy || gameState.hasRolled || curP.jailTurns > 0 ? 'disabled' : ''}
+                  class="jade-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            🤝 招賢納士 (已有${curP ? curP.deputies.length : 0}將)
+          </button>
+          <button type="button" id="btn-roll-dice" onclick="handleRollDice()"
+                  ${!curP || curP.isAI || gameState.isBusy || gameState.hasRolled ? 'disabled' : ''}
+                  class="seal-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            🎲 擲骰前進
+          </button>
+        </div>
+      </div>
+
+      <div class="my-auto flex flex-col items-center justify-center text-center py-1">
+        <div id="dice-display" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#fffdf7] border-3 border-[#231d18] shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-black text-[#8c1d1a] mb-1.5">
+          🎲
+        </div>
+        <div id="turn-hint-text" class="text-xs sm:text-sm font-bold text-[#52473c] px-2">
+          ${getTurnHintText(curP)}
+        </div>
+      </div>
+
+      <div class="bg-[#f4ebd8] border-2 border-[#cbbba0] rounded-xl p-2 flex flex-col h-28 sm:h-36">
+        <div class="text-[11px] font-bold text-[#8c1d1a] border-b border-[#d6c29c] pb-0.5 mb-1 flex justify-between">
+          <span>📜 江湖即時戰報</span>
+          <span class="text-[#52473c]">點擊己方城池可派駐最多3武將</span>
+        </div>
+        <div id="battle-log" class="flex-1 overflow-y-auto text-[11px] sm:text-xs space-y-1 text-[#231d18] pr-1"></div>
+      </div>
+    </div>
+  `;
+}
+
 function renderBoard() {
   const boardEl = document.getElementById('board-grid');
   const curP = gameState.players[gameState.currentTurn];
@@ -1857,53 +1957,15 @@ function renderBoard() {
     `;
   }).join('');
 
-  const centerHtml = `
-    <div class="board-center p-2.5 sm:p-4 justify-between">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#cbbba0] pb-2">
-        <div class="flex items-center gap-2">
-          ${curP ? renderCharacterSVG(curP.char, 44) : ''}
-          <div>
-            <div class="text-[11px] font-bold text-[#8c1d1a]">第 ${gameState.roundCount || 1} 回合・${curP && curP.isAI ? '🤖 電腦AI' : '👤 真人玩家'}</div>
-            <div class="font-title text-lg sm:text-xl font-bold text-[#231d18]">
-              ${curP ? `${curP.char.title}・${curP.char.name}` : ''}
-            </div>
-          </div>
-        </div>
+  const centerHtml = renderCenterPanel(curP);
 
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btn-recruit-deputy" onclick="openRecruitModal()"
-                  ${!curP || curP.isAI || gameState.isBusy || gameState.hasRolled || curP.jailTurns > 0 ? 'disabled' : ''}
-                  class="jade-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
-            🤝 招賢納士 (已有${curP ? curP.deputies.length : 0}將)
-          </button>
-          <button type="button" id="btn-roll-dice" onclick="handleRollDice()"
-                  ${!curP || curP.isAI || gameState.isBusy || gameState.hasRolled ? 'disabled' : ''}
-                  class="seal-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
-            🎲 擲骰前進
-          </button>
-        </div>
-      </div>
-
-      <div class="my-auto flex flex-col items-center justify-center text-center py-1">
-        <div id="dice-display" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#fffdf7] border-3 border-[#231d18] shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-black text-[#8c1d1a] mb-1.5">
-          🎲
-        </div>
-        <div id="turn-hint-text" class="text-xs sm:text-sm font-bold text-[#52473c] px-2">
-          ${getTurnHintText(curP)}
-        </div>
-      </div>
-
-      <div class="bg-[#f4ebd8] border-2 border-[#cbbba0] rounded-xl p-2 flex flex-col h-28 sm:h-36">
-        <div class="text-[11px] font-bold text-[#8c1d1a] border-b border-[#d6c29c] pb-0.5 mb-1 flex justify-between">
-          <span>📜 江湖即時戰報</span>
-          <span class="text-[#52473c]">點擊己方城池可派駐最多3武將</span>
-        </div>
-        <div id="battle-log" class="flex-1 overflow-y-auto text-[11px] sm:text-xs space-y-1 text-[#231d18] pr-1"></div>
-      </div>
-    </div>
-  `;
-
-  boardEl.innerHTML = cellsHtml + centerHtml;
+  if (window.__SHUIHU_MAP__) {
+    boardEl.className = '';
+    boardEl.innerHTML = renderMapBoard(boardEl, curP);
+  } else {
+    boardEl.className = 'board-grid';
+    boardEl.innerHTML = cellsHtml + centerHtml;
+  }
   renderPlayerTokens();
   renderBattleLog();
 }
@@ -2103,6 +2165,23 @@ function handleRollDice() {
   }, 550);
 }
 
+
+function animateMapToken(player, fromPos, toPos) {
+  try {
+    const board = document.getElementById('map-board');
+    if (!board || !window.__SHUIHU_MAP__) return;
+    const a = TILE_GEO[fromPos], b = TILE_GEO[toPos];
+    if (!a || !b) return;
+    const t = document.createElement('div');
+    t.className = 'map-move-token w-5 h-5 rounded-full border-2 border-white shadow flex items-center justify-center text-[10px] font-black text-white';
+    t.style.backgroundColor = player.color;
+    t.style.left = a[0] + '%'; t.style.top = a[1] + '%';
+    t.textContent = player.char.name[0];
+    board.appendChild(t);
+    requestAnimationFrame(() => { t.style.left = b[0] + '%'; t.style.top = b[1] + '%'; });
+    setTimeout(() => t.remove(), 210);
+  } catch (e) {}
+}
 function movePlayerStepByStep(player, steps) {
   let remaining = steps;
   const timer = setInterval(() => {
@@ -2112,8 +2191,10 @@ function movePlayerStepByStep(player, steps) {
       return;
     }
     remaining--;
+    const _fromPos = player.pos;
     player.pos = (player.pos + 1) % BOARD_TILES.length;
     renderPlayerTokens();
+    animateMapToken(player, _fromPos, player.pos);
 
     if (player.pos === 0) {
       let salary = 1200;
@@ -3927,6 +4008,16 @@ function loadProgressiveAssets() {
     };
     s.onerror = function () {};
     document.head.appendChild(s);
+    try {
+      const ms = document.createElement('script');
+      ms.src = 'maps.js'; ms.async = true;
+      ms.onload = function () {
+        const gs = document.getElementById('game-screen');
+        if (gs && !gs.classList.contains('hidden') && gameState.players.length > 0) renderBoard();
+      };
+      ms.onerror = function () {};
+      document.head.appendChild(ms);
+    } catch (e) {}
   } catch (e) {}
 }
 </script>
