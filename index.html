@@ -188,29 +188,49 @@
 
 
     /* AI 地圖棋盤 */
-    .map-board { position:relative; width:100%; max-width:760px; margin:0 auto; aspect-ratio:4/5; border:3px solid #2b231d; border-radius:14px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,.35); background:#e8dcc0; }
+    .map-board { position:relative; width:100%; max-width:760px; margin:0 auto; aspect-ratio:4/5; border:2.5px solid #2b231d; border-radius:12px; overflow:hidden; box-shadow:0 6px 20px rgba(0,0,0,.35); background:#e8dcc0; }
     .map-board img.map-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
     .map-route { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
     .map-marker { position:absolute; width:0; height:0; cursor:pointer; z-index:5; }
     .map-marker:hover { z-index:40; }
-    .map-pin { position:absolute; left:0; top:0; transform:translate(-50%,-50%); width:19px; height:19px; border-radius:50%; border:2.5px solid #fffdf7; box-shadow:0 1px 5px rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; font-size:9px; color:#fff; font-weight:900; }
-    .map-label { position:absolute; left:0; top:11px; transform:translateX(-50%); background:rgba(35,29,24,.92); color:#f7dca8; border:1.5px solid rgba(247,220,168,.85); border-radius:5px; padding:0 3px; font-size:9.5px; font-weight:900; line-height:1.3; white-space:nowrap; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.45); }
-    .map-label.up { top:auto; bottom:11px; }
-    .map-label.side-l { transform:translateX(-88%); }
-    .map-label.side-r { transform:translateX(-12%); }
-    .map-label .map-price { display:block; font-size:8px; color:#fff; font-weight:700; }
-    .map-marker .tile-tokens { position:absolute; left:0; bottom:8px; transform:translateX(-50%); display:flex; align-items:flex-end; justify-content:center; pointer-events:none; z-index:20; }
-    .map-marker.label-up .tile-tokens { bottom:36px; }
-    .doll-token { position:relative; display:flex; flex-direction:column; align-items:center; margin:0 -3px; }
-    .doll-token img { height:27px; width:auto; max-width:26px; object-fit:contain; filter:drop-shadow(0 1px 1px rgba(0,0,0,.55)); }
-    .doll-token .doll-base { width:18px; height:6px; border-radius:50%; margin-top:-3px; border:1.5px solid #fffdf7; box-shadow:0 1px 2px rgba(0,0,0,.5); }
-    .doll-token.active-token img { animation:tokenBounce 0.9s infinite ease-in-out; }
+    .map-pin { position:absolute; left:0; top:0; transform:translate(-50%,-50%); width:15px; height:15px; border-radius:50%; border:2px solid #fffdf7; box-shadow:0 1px 4px rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; font-size:8px; color:#fff; font-weight:900; z-index:6; }
+    .map-label { position:absolute; left:0; top:10px; transform:translate(calc(-50% + var(--sx,0px)), var(--sy,0px)); background:rgba(35,29,24,.92); color:#f7dca8; border:1px solid rgba(247,220,168,.85); border-radius:4px; padding:0 4px; font-size:9.5px; font-weight:900; line-height:15px; height:15px; white-space:nowrap; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.45); z-index:5; }
+    .map-label.dir-U { top:auto; bottom:10px; }
+    .map-label.dir-L { left:auto; right:11px; top:0; transform:translate(var(--sx,0px), calc(-50% + var(--sy,0px))); }
+    .map-label.dir-R { left:11px; top:0; transform:translate(var(--sx,0px), calc(-50% + var(--sy,0px))); }
+    .map-label .map-price { font-size:8.5px; color:#fff; font-weight:700; margin-left:3px; }
+    .map-marker.cur-here .map-label { background:#f2c14e; color:#231d18; border-color:#fffdf7; z-index:8; }
+    .map-marker.cur-here .map-label .map-price { color:#8c1d1a; }
+    .map-marker .tile-tokens { position:absolute; left:0; bottom:9px; transform:translate(calc(-50% + var(--sx,0px)), var(--sy,0px)); display:flex; align-items:flex-end; justify-content:center; pointer-events:none; z-index:30; }
+    .map-marker.label-up .tile-tokens { bottom:29px; }
+    .doll-token { position:relative; display:flex; flex-direction:column; align-items:center; margin:0 -2px; }
+    .doll-token img { height:38px; width:auto; max-width:34px; object-fit:contain; filter:drop-shadow(0 0 2px rgba(255,253,247,.95)) drop-shadow(0 2px 2px rgba(0,0,0,.65)); }
+    .doll-token .doll-base { width:24px; height:8px; border-radius:50%; margin-top:-4px; border:2px solid #fffdf7; box-shadow:0 1px 3px rgba(0,0,0,.55); }
+    .doll-token .doll-name { font-size:9px; font-weight:900; line-height:13px; color:#f7dca8; background:rgba(35,29,24,.94); border:1.5px solid #f2c14e; border-radius:4px; padding:0 4px; white-space:nowrap; margin-bottom:1px; box-shadow:0 1px 3px rgba(0,0,0,.5); }
+    .doll-token.active-token { z-index:35; }
+    .doll-token.active-token img { height:44px; max-width:40px; animation:tokenBounce 0.9s infinite ease-in-out; }
+    .doll-token.active-token .doll-base { box-shadow:0 0 0 2.5px #f2c14e, 0 0 12px 3px rgba(242,193,78,.85); }
+    .board-cell .doll-token img { height:20px; max-width:20px; }
+    .board-cell .doll-token .doll-name { display:none; }
+    .board-cell .doll-token .doll-base { width:14px; height:5px; }
     .map-marker.cur-here .map-pin { animation:mapPulse .7s ease-in-out infinite alternate; }
-    @keyframes mapPulse { from{transform:translate(-50%,-50%) scale(1)} to{transform:translate(-50%,-50%) scale(1.35)} }
+    @keyframes mapPulse { from{transform:translate(-50%,-50%) scale(1)} to{transform:translate(-50%,-50%) scale(1.4)} }
     .map-move-token { position:absolute; z-index:60; transform:translate(-50%,-100%); transition:left .18s linear, top .18s linear; pointer-events:none; display:flex; flex-direction:column; align-items:center; }
-    .map-move-token img { height:32px; width:auto; max-width:30px; object-fit:contain; filter:drop-shadow(0 1px 1px rgba(0,0,0,.55)); }
-    .map-move-token .doll-base { width:20px; height:6px; border-radius:50%; margin-top:-3px; border:1.5px solid #fffdf7; }
-    .map-controls { max-width:760px; margin:8px auto 0; }
+    .map-move-token img { height:44px; width:auto; max-width:40px; object-fit:contain; filter:drop-shadow(0 0 2px rgba(255,253,247,.95)) drop-shadow(0 2px 2px rgba(0,0,0,.65)); }
+    .map-move-token .doll-base { width:26px; height:8px; border-radius:50%; margin-top:-4px; border:2px solid #fffdf7; }
+    .map-controls { max-width:760px; margin:6px auto 0; }
+    /* 手機上下介面壓縮、地圖放大 */
+    @media (max-width:640px) {
+      body>header { padding:4px 6px !important; }
+      .hdr-logo { width:26px !important; height:26px !important; font-size:14px !important; }
+      body>header h1 { font-size:15px !important; }
+      body>header>div { flex-wrap:nowrap !important; }
+      body>header>div>div:first-child { flex-shrink:0; }
+      .hdr-btns { flex:1; min-width:0; flex-wrap:nowrap !important; overflow-x:auto; scrollbar-width:none; }
+      .hdr-btns::-webkit-scrollbar { display:none; }
+      .hdr-btns button { padding:3px 7px !important; font-size:11px !important; white-space:nowrap; }
+      #game-screen { padding:4px !important; gap:6px !important; }
+    }
     .board-center {
       grid-column: 2 / 11;
       grid-row: 2 / 11;
@@ -321,7 +341,7 @@ body>header{background:#231d18;color:#f4ebd8;padding:.5rem .75rem;box-sizing:bor
   <header class="bg-[#231d18] text-[#f4ebd8] border-b-4 border-[#b92b27] px-3 py-2 shadow-md sticky top-0 z-40">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-lg bg-[#b92b27] border-2 border-[#f4ebd8] flex items-center justify-center font-title text-xl font-black shadow">
+        <div class="hdr-logo w-9 h-9 rounded-lg bg-[#b92b27] border-2 border-[#f4ebd8] flex items-center justify-center font-title text-xl font-black shadow">
           替
         </div>
         <div>
@@ -330,7 +350,7 @@ body>header{background:#231d18;color:#f4ebd8;padding:.5rem .75rem;box-sizing:bor
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+      <div class="hdr-btns flex flex-wrap items-center gap-1.5 sm:gap-2">
         <button type="button" id="btn-bgm" onclick="toggleBgm()" class="px-3 py-1.5 rounded-lg bg-[#3b3129] hover:bg-[#4e4137] border border-[#8c7355] text-xs sm:text-sm font-bold text-[#f7dca8] transition cursor-pointer">
           🎵 音樂
         </button>
@@ -1841,14 +1861,15 @@ function getTurnHintText(curP) {
 // 40 格地理座標（x%,y% 對位新 AI 地圖：聚焦中原・山東・江南，左側不相干地形已去除，
  // 地點間距拉開分散全圖；梁山泊落在東中水寨、太湖落在東南湖面）
 const TILE_GEO = [
- [38,40],[46,34],[30,33],[22,43],[55,51],[66,40],[54,35],[74,31],[68,47],[51,26],
- [42,19],[53,19],[34,24],[74,14],[38,30],[28,15],[18,8],[60,12],[66,20],[82,24],
- [34,68],[43,74],[52,62],[76,59],[63,57],[86,64],[73,72],[61,69],[44,54],[86,36],
- [60,90],[75,88],[54,81],[46,93],[86,77],[74,96],[10,50],[16,37],[12,22],[90,16]
+ [38,43],[45,35],[29,32],[23,44],[55,51],[64,39],[55,35],[73,31],[70,47],[51,27],
+ [40,16],[52,20],[33,23],[73,12],[38,31],[26,16],[19,8],[60,11],[67,19],[82,23],
+ [34,69],[45,73],[52,63],[76,60],[63,57],[88,64],[74,72],[60,68],[44,54],[85,35],
+ [60,89],[74,87],[56,81],[44,93],[85,76],[73,95],[10,50],[16,38],[11,22],[90,17]
 ];
-// 標籤放 pin 上方的地點（避開下方鄰近地點標籤重疊）
-const TILE_LABEL_UP = new Set([1,4,10,13,17,18,31,34,35]);
-const TILE_LABEL_SIDE = {1:'l',4:'l',5:'r',9:'r',10:'l',11:'r',13:'r',18:'l',26:'l',27:'l',12:'l'};
+// 單行標籤方向（D下/U上/L左/R右，最大規模零重疊優化結果）
+const TILE_LABEL_DIR = ['R','D','L','D','U','D','R','R','D','R','U','L','D','U','R','L','R','D','D','D','L','L','R','R','L','D','L','L','L','D','D','U','L','U','U','R','D','R','D','U'];
+// 地圖標籤精簡名（全名見點擊資訊）
+const TILE_SHORT = ['開封府','樊樓酒肆','江湖機會','鄭州','石碣村','濟州府','鄆城縣','水滸命運','梁山泊','景陽岡','大名府','黃泥岡','江湖機會','滄州','刺配大牢','衛州','真定府','水滸命運','河間府','祝家莊','江州','潯陽江口','江湖機會','楚州','生辰綱','揚州','潤州','水滸命運','壽州','曾頭市','杭州','蘇州','江湖機會','睦州','太湖水寨','越州','長安','水滸命運','延安府','青州'];
 function renderMapBoard(boardEl, curP) {
   const pts = TILE_GEO.map(g => g[0] + ',' + g[1]).join(' ') + ' ' + TILE_GEO[0][0] + ',' + TILE_GEO[0][1];
   const icons = {start:'🏯',chance:'🎴',fate:'🎲',jail:'⛓',special:'✨'};
@@ -1858,12 +1879,12 @@ function renderMapBoard(boardEl, curP) {
     const toll = owner ? calculateTileToll(tile) : 0;
     const here = curP && curP.pos === tile.id;
     const sub = tile.type === 'city'
-      ? (owner ? `<span class="map-price" style="color:${owner.color==='#231d18'?'#ffd97a':owner.color}">過路${toll} ${'★'.repeat(tile.level+1)}</span>` : `<span class="map-price">${tile.price}兩</span>`)
+      ? (owner ? `<span class="map-price" style="color:${owner.color==='#231d18'?'#ffd97a':owner.color}">${toll}★${tile.level+1}</span>` : `<span class="map-price">${tile.price}兩</span>`)
       : '';
-    return `<div class="map-marker ${here?'cur-here':''} ${TILE_LABEL_UP.has(tile.id)?'label-up':''}" data-tile="${tile.id}" onclick="onTileClick(${tile.id})"
+    return `<div class="map-marker ${here?'cur-here':''} ${TILE_LABEL_DIR[tile.id]==='U'?'label-up':''}" data-tile="${tile.id}" onclick="onTileClick(${tile.id})"
       style="left:${g[0]}%;top:${g[1]}%" title="${tile.name} (${tile.region})">
       <div class="map-pin" style="background:${owner?owner.color:tile.color}">${icons[tile.type]||'🏯'}</div>
-      <div class="map-label ${TILE_LABEL_UP.has(tile.id)?'up':''} ${TILE_LABEL_SIDE[tile.id]?'side-'+TILE_LABEL_SIDE[tile.id]:''}">${tile.name}${sub}</div>
+      <div class="map-label dir-${TILE_LABEL_DIR[tile.id]}">${TILE_SHORT[tile.id]}${sub}</div>
       <div id="tile-tokens-${tile.id}" class="tile-tokens"></div>
     </div>`;
   }).join('');
@@ -1871,7 +1892,7 @@ function renderMapBoard(boardEl, curP) {
     <div id="map-board" class="map-board">
       <img class="map-bg" src="${window.__SHUIHU_MAP__}" alt="北宋地圖">
       <svg class="map-route" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <polyline points="${pts}" fill="none" stroke="rgba(185,43,39,.75)" stroke-width="0.55" stroke-dasharray="1.6 1.1" stroke-linejoin="round"/>
+        <polyline points="${pts}" fill="none" stroke="rgba(185,43,39,.45)" stroke-width="0.45" stroke-dasharray="1.6 1.1" stroke-linejoin="round"/>
       </svg>
       ${markers}
     </div>
@@ -1880,13 +1901,13 @@ function renderMapBoard(boardEl, curP) {
 }
 function renderCenterPanel(curP) {
   return `
-    <div class="board-center p-2.5 sm:p-4 justify-between" style="grid-column:auto;grid-row:auto">
+    <div class="board-center p-2 sm:p-3 justify-between" style="grid-column:auto;grid-row:auto">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#cbbba0] pb-2">
         <div class="flex items-center gap-2">
-          ${curP ? renderCharacterSVG(curP.char, 44) : ''}
+          ${curP ? renderCharacterSVG(curP.char, 36) : ''}
           <div>
             <div class="text-[11px] font-bold text-[#8c1d1a]">第 ${gameState.roundCount || 1} 回合・${curP && curP.isAI ? '🤖 電腦AI' : '👤 真人玩家'}</div>
-            <div class="font-title text-lg sm:text-xl font-bold text-[#231d18]">
+            <div class="font-title text-base sm:text-xl font-bold text-[#231d18]">
               ${curP ? `${curP.char.title}・${curP.char.name}` : ''}
             </div>
           </div>
@@ -1895,19 +1916,19 @@ function renderCenterPanel(curP) {
         <div class="flex items-center gap-1.5">
           <button type="button" id="btn-recruit-deputy" onclick="openRecruitModal()"
                   ${!curP || curP.isAI || gameState.isBusy || gameState.hasRolled || curP.jailTurns > 0 ? 'disabled' : ''}
-                  class="jade-btn px-2.5 sm:px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+                  class="jade-btn px-2.5 sm:px-3 py-1 rounded-xl text-xs sm:text-sm font-bold">
             🤝 招賢納士 (已有${curP ? curP.deputies.length : 0}將)
           </button>
           <button type="button" id="btn-roll-dice" onclick="handleRollDice()"
                   ${!curP || curP.isAI || gameState.isBusy || gameState.hasRolled ? 'disabled' : ''}
-                  class="seal-btn px-3 sm:px-4 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+                  class="seal-btn px-3 sm:px-4 py-1 rounded-xl text-xs sm:text-sm font-bold">
             🎲 擲骰前進
           </button>
         </div>
       </div>
 
       <div class="my-auto flex flex-col items-center justify-center text-center py-1">
-        <div id="dice-display" class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#fffdf7] border-3 border-[#231d18] shadow-lg flex items-center justify-center text-3xl sm:text-4xl font-black text-[#8c1d1a] mb-1.5">
+        <div id="dice-display" class="w-11 h-11 sm:w-14 sm:h-14 rounded-2xl bg-[#fffdf7] border-3 border-[#231d18] shadow-lg flex items-center justify-center text-2xl sm:text-3xl font-black text-[#8c1d1a] mb-1">
           🎲
         </div>
         <div id="turn-hint-text" class="text-xs sm:text-sm font-bold text-[#52473c] px-2">
@@ -1915,7 +1936,7 @@ function renderCenterPanel(curP) {
         </div>
       </div>
 
-      <div class="bg-[#f4ebd8] border-2 border-[#cbbba0] rounded-xl p-2 flex flex-col h-28 sm:h-36">
+      <div class="bg-[#f4ebd8] border-2 border-[#cbbba0] rounded-xl p-1.5 flex flex-col h-20 sm:h-28">
         <div class="text-[11px] font-bold text-[#8c1d1a] border-b border-[#d6c29c] pb-0.5 mb-1 flex justify-between">
           <span>📜 江湖即時戰報</span>
           <span class="text-[#52473c]">點擊己方城池可派駐最多3武將</span>
@@ -2000,7 +2021,7 @@ function renderBattleLog() {
 let PAINTED_DOLLS = {};
 function dollTokenHtml(p, isCur) {
   const doll = PAINTED_DOLLS[p.char.id];
-  if (doll) return `<div class="doll-token ${isCur ? 'active-token' : ''}" title="${p.char.name} (${p.gold}兩)"><img src="${doll}" alt="${p.char.name}"><div class="doll-base" style="background:${p.color}"></div></div>`;
+  if (doll) return `<div class="doll-token ${isCur ? 'active-token' : ''}" title="${p.char.name} (${p.gold}兩)">${isCur ? `<div class="doll-name">${p.char.name}</div>` : ''}<img src="${doll}" alt="${p.char.name}"><div class="doll-base" style="background:${p.color}"></div></div>`;
   return null;
 }
 function renderPlayerTokens() {
@@ -2022,6 +2043,26 @@ function renderPlayerTokens() {
     token.textContent = p.char.name[0];
     token.title = `${p.char.name} (${p.gold}兩)`;
     box.appendChild(token);
+  });
+  clampMapOverlays();
+}
+// 標籤與公仔夾回地圖內（邊緣零裁切）
+function clampMapOverlays() {
+  const board = document.getElementById('map-board');
+  if (!board) return;
+  const b = board.getBoundingClientRect();
+  board.querySelectorAll('.map-label, .tile-tokens').forEach(el => {
+    if (el.classList.contains('tile-tokens') && !el.children.length) return;
+    el.style.setProperty('--sx', '0px'); el.style.setProperty('--sy', '0px');
+    const r = el.getBoundingClientRect();
+    const m = el.classList.contains('tile-tokens') ? 6 : 2;
+    let sx = 0, sy = 0;
+    if (r.left < b.left + m) sx = b.left + m - r.left;
+    else if (r.right > b.right - m) sx = -(r.right - (b.right - m));
+    if (r.top < b.top + m) sy = b.top + m - r.top;
+    else if (r.bottom > b.bottom - m) sy = -(r.bottom - (b.bottom - m));
+    if (sx) el.style.setProperty('--sx', sx.toFixed(1) + 'px');
+    if (sy) el.style.setProperty('--sy', sy.toFixed(1) + 'px');
   });
 }
 
