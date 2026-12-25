@@ -1068,11 +1068,16 @@ let gameState = {
   recruitPoolIds: []
 };
 
+let _diceTimer = null;
+let _moveTimer = null;
 function clearPendingAITimer() {
   if (gameState.aiTimer) {
     clearTimeout(gameState.aiTimer);
     gameState.aiTimer = null;
   }
+  // 一併取消進行中的擲骰／逐格移動計時器，避免讀檔／重開後舊移動落點彈窗串入新局
+  if (_diceTimer) { clearTimeout(_diceTimer); _diceTimer = null; }
+  if (_moveTimer) { clearInterval(_moveTimer); _moveTimer = null; }
 }
 
 function getVisibleSlotCount() {
@@ -1305,7 +1310,7 @@ function initSetupScreen() {
   document.getElementById('btn-home-load-2').addEventListener('click', () => openSaveLoadModal('load'));
   document.getElementById('btn-install-top').addEventListener('click', triggerOneClickInstall);
   document.getElementById('btn-home-install').addEventListener('click', triggerOneClickInstall);
-  document.getElementById('eb-close-btn').addEventListener('click', dismissEventBroadcast);
+  document.getElementById('eb-close-btn').addEventListener('click', () => dismissEventBroadcast());
 
   document.getElementById('faction-tabs').addEventListener('click', (e) => {
     const btn = e.target.closest('.tab-btn');
@@ -1355,13 +1360,24 @@ function initSetupScreen() {
  * 儲存記錄與讀取記錄系統（3 格本地存檔槽 + JSON 匯出／匯入）
  * ============================================================================
  */
+function isValidSaveShape(data) {
+  return !!data && typeof data === 'object' && !Array.isArray(data)
+    && Array.isArray(data.players) && data.players.length >= 2
+    && data.players.every(sp => !!sp && typeof sp === 'object')
+    && Array.isArray(data.tiles);
+}
 function readSaveSlotRaw(slotNum) {
   const key = SAVE_STORAGE_PREFIX + slotNum;
   try {
     const str = window.localStorage.getItem(key);
-    if (str) return JSON.parse(str);
+    if (str) {
+      const parsed = JSON.parse(str);
+      // 形狀損壞的存檔視為空位：存讀檔視窗照常開啟、可直接覆蓋，不崩潰
+      return isValidSaveShape(parsed) ? parsed : null;
+    }
   } catch (e) {}
-  return memorySaveFallback[key] || null;
+  const fallback = memorySaveFallback[key] || null;
+  return isValidSaveShape(fallback) ? fallback : null;
 }
 
 function writeSaveSlotRaw(slotNum, dataObj) {
@@ -1422,13 +1438,13 @@ function saveGameToSlot(slotNum) {
 }
 
 function applyLoadedSaveData(data) {
-  if (!data || !Array.isArray(data.players) || !Array.isArray(data.tiles) || data.players.length < 2) {
+  if (!isValidSaveShape(data)) {
     showToast('❌ 存檔格式錯誤或已損毀，無法讀取！');
     return;
   }
 
   clearPendingAITimer();
-  dismissEventBroadcast();
+  dismissEventBroadcast(false);
   closeModal();
   window._activeDuel = null;
   window._duelMoveLock = false;
@@ -1477,6 +1493,7 @@ function applyLoadedSaveData(data) {
 
   const seenGarrisonIds = new Set();
   data.tiles.forEach(st => {
+    if (!st || typeof st !== 'object') return;
     const tile = BOARD_TILES[st.id];
     if (!tile) return;
     if (st.owner !== null && st.owner !== undefined && gameState.players[st.owner] && !gameState.players[st.owner].bankrupt) {
@@ -1511,12 +1528,18 @@ function applyLoadedSaveData(data) {
   logMsg(`📂 成功讀取存檔進度（第 ${gameState.roundCount} 回合），輪到【${curP.char.name}】行動！`);
   showToast(`📂 讀取記錄成功！目前第 ${gameState.roundCount} 回合`);
 
-  if (curP && curP.isAI && !gameState.gameOver) {
+  if (curP && !gameState.gameOver && curP.bankrupt) {
+    endTurn();
+  } else if (curP && curP.isAI && !gameState.gameOver) {
     if (gameState.hasRolled) {
       endTurn();
     } else {
       gameState.aiTimer = setTimeout(runAITurn, 900);
     }
+  } else if (curP && !curP.isAI && gameState.hasRolled && !gameState.gameOver) {
+    // 移動／結算中途存的檔：讀回後讓真人從存檔位置重新擲骰，避免擲骰鈕永久停用卡死
+    gameState.hasRolled = false;
+    updateAllUI();
   }
 }
 
@@ -1596,7 +1619,7 @@ function openSaveLoadModal(defaultTab = 'load') {
 
     const summaryPlayers = saved.players.map(sp => {
       const ch = CHARACTERS.find(c => c.id === sp.charId);
-      return `${ch ? ch.name : '好漢'}(${Number(sp.gold).toLocaleString()}兩)`;
+      return `${ch ? ch.name : '好漢'}(${(Number(sp.gold) || 0).toLocaleString()}兩)`;
     }).join('、');
 
     return `
@@ -1604,8 +1627,8 @@ function openSaveLoadModal(defaultTab = 'load') {
         <div class="text-left min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-1.5">
             <span class="font-bold text-sm text-[#8c1d1a]">📜 存檔卷宗 ${slotNum}</span>
-            <span class="px-2 py-0.5 rounded bg-[#231d18] text-[#f7dca8] text-[10px] font-bold">第 ${saved.roundCount || 1} 回合</span>
-            <span class="text-[11px] text-[#52473c]">${saved.savedAt}</span>
+            <span class="px-2 py-0.5 rounded bg-[#231d18] text-[#f7dca8] text-[10px] font-bold">第 ${Number(saved.roundCount) || 1} 回合</span>
+            <span class="text-[11px] text-[#52473c]">${saved.savedAt || ''}</span>
           </div>
           <div class="text-xs text-[#231d18] font-bold mt-1 truncate" title="${summaryPlayers}">
             群雄：${summaryPlayers}
@@ -1664,7 +1687,7 @@ function openSaveLoadModal(defaultTab = 'load') {
  */
 function startGame() {
   clearPendingAITimer();
-  dismissEventBroadcast();
+  dismissEventBroadcast(false);
   closeModal();
 
   const count = getVisibleSlotCount();
@@ -1744,7 +1767,7 @@ function confirmRestart() {
 function returnToSetup() {
   clearPendingAITimer();
   closeModal();
-  dismissEventBroadcast();
+  dismissEventBroadcast(false);
   gameState.gameOver = true;
   gameState.isBusy = false;
   window._activeDuel = null;
@@ -2217,7 +2240,8 @@ function handleRollDice() {
   const diceEl = document.getElementById('dice-display');
   diceEl.classList.add('dice-rolling');
 
-  setTimeout(() => {
+  _diceTimer = setTimeout(() => {
+    _diceTimer = null;
     diceEl.classList.remove('dice-rolling');
     let steps = Math.floor(Math.random() * 6) + 1;
     if (p.char.id === 'daizong') steps += 2;
@@ -2250,9 +2274,11 @@ function animateMapToken(player, fromPos, toPos) {
 }
 function movePlayerStepByStep(player, steps) {
   let remaining = steps;
-  const timer = setInterval(() => {
+  if (_moveTimer) clearInterval(_moveTimer);
+  _moveTimer = setInterval(() => {
     if (remaining <= 0) {
-      clearInterval(timer);
+      clearInterval(_moveTimer);
+      _moveTimer = null;
       onPlayerLanded(player);
       return;
     }
@@ -3664,7 +3690,7 @@ function checkWinCondition() {
 
 function declareWinner(winner, reason) {
   clearPendingAITimer();
-  dismissEventBroadcast();
+  dismissEventBroadcast(false);
   gameState.gameOver = true;
   gameState.isBusy = true;
   openModal(`
@@ -3967,13 +3993,14 @@ function showEventBroadcast(player, title, desc, badgeColor = '#8c1d1a', duratio
   }, duration);
 }
 
-function dismissEventBroadcast() {
+function dismissEventBroadcast(fireCallback = true) {
   const box = document.getElementById('event-broadcast');
   if (box) box.classList.add('hidden');
   clearTimeout(_broadcastTimer);
   const cb = _broadcastCallback;
   _broadcastCallback = null;
-  if (typeof cb === 'function') {
+  // 讀檔／重開／開新局時以 false 呼叫：丟棄舊局結算回呼，不讓它串入新局
+  if (fireCallback && typeof cb === 'function') {
     cb();
   }
 }
