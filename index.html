@@ -243,6 +243,9 @@
       overflow: hidden;
     }
 
+    @keyframes siegeShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
+    .siege-shake { animation: siegeShake .32s ease-in-out; }
+    .siege-doll { height:84px; width:auto; object-fit:contain; filter:drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
     @keyframes diceShake {
       0% { transform: rotate(0deg) scale(1); }
       25% { transform: rotate(-18deg) scale(1.12); }
@@ -2653,7 +2656,10 @@ function handleEnemyCity(visitor, tile) {
     const vStats = getTotalStats(visitor);
     const idleDeputies = getIdleDeputies(visitor);
     const hasGarrison = tile.garrison && tile.garrison.length > 0;
-    if (vStats.str >= 85 && Math.random() < 0.5) {
+    const aiChosen = [...idleDeputies].sort((a, b) => calcDeputySiegePower(b) - calcDeputySiegePower(a)).slice(0, 3);
+    const aiAtkPower = calcAttackerSiegePower(visitor, aiChosen);
+    const aiDefPower = calcDefenderSiegePower(tile, []);
+    if (aiAtkPower > aiDefPower && Math.random() < 0.65) {
       executeFullArmySiege(visitor, owner, tile, toll, true);
     } else if (idleDeputies.length > 0 && hasGarrison && Math.random() < 0.55) {
       const atkFighter = [...idleDeputies].sort((a, b) => b.str - a.str)[0];
@@ -2715,10 +2721,10 @@ function openSiegeChoiceModal(visitor, owner, tile, toll) {
           <div class="text-[11px] opacity-95 mt-0.5">${duelDisabledHint}</div>
         </button>
 
-        <button type="button" onclick="executeFullArmySiege(gameState.players[${visitor.id}], gameState.players[${owner.id}], BOARD_TILES[${tile.id}], ${toll}, false)"
+        <button type="button" onclick="openSiegeSelectModal(${visitor.id}, ${owner.id}, ${tile.id}, ${toll})"
                 class="gold-btn p-3 rounded-xl flex flex-col justify-between">
-          <div class="font-bold text-sm">② ⚔️ 全軍攻城</div>
-          <div class="text-[11px] opacity-90 mt-0.5">集結軍團對抗城防值，大勝奪城，勝出30%機率俘虜駐將1人，敗付1.5倍！</div>
+          <div class="font-bold text-sm">② ⚔️ 全軍攻城（最多3將）</div>
+          <div class="text-[11px] opacity-90 mt-0.5">點將出征（主公＋最多3名閒置副將），守方將調派援軍應戰；戰力勝出奪城、30%俘虜駐將1人，敗賠0.8倍過路費！</div>
         </button>
 
         <button type="button" onclick="closeModal(); payTollDirectly(gameState.players[${visitor.id}], gameState.players[${owner.id}], BOARD_TILES[${tile.id}], ${toll});"
@@ -3122,86 +3128,275 @@ function finishThreeRoundDuel(ctx) {
 /**
  * 全軍攻城戰：城防為駐守武將武力+統御+智力，勝出30%機率俘虜輸家駐守武將1人，奪城後完整清空原敵方駐守陣容
  */
-function executeFullArmySiege(attacker, defender, tile, toll, isAI) {
-  const aStats = getTotalStats(attacker);
-  const diceA = (Math.floor(Math.random() * 6) + 1) + (Math.floor(Math.random() * 6) + 1);
-  const diceD = (Math.floor(Math.random() * 6) + 1) + (Math.floor(Math.random() * 6) + 1);
+// ===== 全軍攻城（參考《爆笑三國志》模式：點將最多3將→守方調派援軍→演武動畫→戰力判定）=====
+let selectedSiegeDeputyIds = [];
+let selectedReinDeputyIds = [];
+let _siegeTimer = null;
 
-  let aPower = aStats.str + aStats.cmd + Math.round(aStats.int * 0.4) + diceA * 3;
-  if (attacker.char.id === 'linchong' || attacker.char.id === 'shixiu') aPower += 14;
-  if (attacker.char.id === 'lujunyi' || attacker.char.id === 'hanshizhong') aPower += 12;
-  if (attacker.char.id === 'huarong') aPower += 8;
+function calcDeputySiegePower(c) {
+  if (!c) return 0;
+  let power = c.str + c.cmd + Math.round(c.int * 0.4) + Math.round(c.def * 0.2);
+  if (c.id === 'linchong' || c.id === 'shixiu') power += 14;
+  if (c.id === 'lujunyi' || c.id === 'hanshizhong') power += 12;
+  if (c.id === 'huarong') power += 8;
+  return power;
+}
+function calcAttackerSiegePower(attacker, deputies) {
+  let power = calcDeputySiegePower(attacker.char);
+  (deputies || []).forEach(d => { power += Math.round(calcDeputySiegePower(d) * 0.6); });
+  if (attacker.char.id === 'sunli') power += 12;
+  return power;
+}
+function calcDefenderSiegePower(tile, reinDeputies) {
+  let raw = calculateGarrisonDefense(tile);
+  (reinDeputies || []).forEach(d => { raw += Math.round(calcDeputySiegePower(d) * 0.6); });
+  return Math.round(raw * 1.10); // 守城 +10% 加成（比照三國）
+}
+function siegeDollHtml(c, h) {
+  const doll = (typeof PAINTED_DOLLS !== 'undefined') ? PAINTED_DOLLS[c.id] : null;
+  if (doll) return `<div class="text-center shrink-0"><img src="${doll}" alt="${c.name}" class="siege-doll" style="height:${h || 84}px"><div class="text-[10px] font-black text-[#231d18] leading-tight">${c.name}</div></div>`;
+  return `<div class="text-center shrink-0">${renderCharacterSVG(c, 54)}<div class="text-[10px] font-black text-[#231d18] leading-tight">${c.name}</div></div>`;
+}
 
-  let dPower = calculateGarrisonDefense(tile) + diceD * 3 + (defender.char.id === 'huyanzhuo' ? 12 : 0);
-  if (attacker.char.id === 'sunli') dPower -= 12;
+function openSiegeSelectModal(visitorId, ownerId, tileId, toll) {
+  const visitor = gameState.players[visitorId];
+  const idle = [...getIdleDeputies(visitor)].sort((a, b) => calcDeputySiegePower(b) - calcDeputySiegePower(a));
+  selectedSiegeDeputyIds = idle.slice(0, 3).map(d => d.id);
+  renderSiegeSelectModal(visitorId, ownerId, tileId, toll);
+}
+function toggleSiegeDeputy(visitorId, ownerId, tileId, toll, deputyId) {
+  if (selectedSiegeDeputyIds.includes(deputyId)) {
+    selectedSiegeDeputyIds = selectedSiegeDeputyIds.filter(id => id !== deputyId);
+  } else if (selectedSiegeDeputyIds.length < 3) {
+    selectedSiegeDeputyIds.push(deputyId);
+  } else {
+    showToast('全軍攻城最多派遣 3 將！');
+    return;
+  }
+  renderSiegeSelectModal(visitorId, ownerId, tileId, toll);
+}
+function renderSiegeSelectModal(visitorId, ownerId, tileId, toll) {
+  const visitor = gameState.players[visitorId];
+  const owner = gameState.players[ownerId];
+  const tile = BOARD_TILES[tileId];
+  const idle = [...getIdleDeputies(visitor)].sort((a, b) => calcDeputySiegePower(b) - calcDeputySiegePower(a));
+  selectedSiegeDeputyIds = selectedSiegeDeputyIds.filter(id => idle.some(d => d.id === id));
+  const chosen = idle.filter(d => selectedSiegeDeputyIds.includes(d.id));
+  const atkPower = calcAttackerSiegePower(visitor, chosen);
+  const defPower = calcDefenderSiegePower(tile, []);
+  const listHtml = idle.length ? idle.map(d => {
+    const checked = selectedSiegeDeputyIds.includes(d.id);
+    return `
+      <div class="ink-card rounded-xl p-2.5 flex flex-col gap-1.5 cursor-pointer" style="${checked ? 'border:2px solid #b7791f;background:#fff7dd;' : ''}"
+           onclick="toggleSiegeDeputy(${visitorId}, ${ownerId}, ${tileId}, ${toll}, '${d.id}')">
+        <div class="flex items-center gap-2.5">
+          ${renderCharacterSVG(d, 44)}
+          <div class="min-w-0 text-left flex-1">
+            <div class="font-bold text-sm text-[#231d18]">${checked ? '✅' : '⬜'} ${d.name}（${d.title}）</div>
+            <div class="text-[11px] font-bold text-[#8c1d1a]">攻城戰力 +${Math.round(calcDeputySiegePower(d) * 0.6)}（武${d.str}・統${d.cmd}・智${d.int}）</div>
+          </div>
+        </div>
+        ${renderSixStatsGrid(d, true)}
+      </div>`;
+  }).join('') : '<div class="text-xs text-center text-[#52473c] py-3">無閒置副將，將由主公親自率軍攻城。</div>';
 
-  const diff = aPower - dPower;
-  let title = '';
-  let resultText = '';
-  let capturedCity = false;
-  let captureMsg = '';
+  openModal(`
+    <div>
+      <h3 class="font-title text-2xl text-[#8c1d1a] text-center">⚔️ 全軍攻城點將（${selectedSiegeDeputyIds.length}/3 將）</h3>
+      <p class="text-xs text-center text-[#52473c] mt-1">進攻【${tile.name}】（${owner.char.name}領地・${getBuildingTitle(tile, owner)}）｜駐將：${tile.garrison && tile.garrison.length ? tile.garrison.map(g => g.name).join('、') : '無'}</p>
+      <div class="grid grid-cols-2 gap-2 my-2.5 text-center text-xs">
+        <div class="bg-[#eaf3ff] border border-[#2b6cb0] rounded-xl p-2">攻方總戰力<br><strong class="text-lg text-[#2b6cb0]">${atkPower}</strong><br><span class="text-[10px] text-[#52473c]">主公 ${calcDeputySiegePower(visitor.char)}＋出戰副將</span></div>
+        <div class="bg-[#fdecec] border border-[#b92b27] rounded-xl p-2">守方駐守戰力<br><strong class="text-lg text-[#b92b27]">${defPower}</strong><br><span class="text-[10px] text-[#52473c]">含守城+10%，未含守方援軍</span></div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">${listHtml}</div>
+      <div class="flex justify-center gap-2 mt-3">
+        <button type="button" onclick="openSiegeChoiceModal(gameState.players[${visitorId}], gameState.players[${ownerId}], BOARD_TILES[${tileId}], ${toll})" class="px-4 py-2 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold text-xs cursor-pointer">返回抉擇</button>
+        <button type="button" onclick="startSiegeDispatchFlow(${visitorId}, ${ownerId}, ${tileId}, ${toll})" class="seal-btn px-5 py-2 rounded-xl font-bold text-sm">🔥 進入攻城調派與演武</button>
+      </div>
+    </div>
+  `);
+}
 
-  if (diff >= 25) {
-    title = '🔥 全軍攻城大勝・奪取城池！';
-    captureMsg = tryCaptureGarrisonGeneral(attacker, defender, tile);
+function startSiegeDispatchFlow(visitorId, ownerId, tileId, toll) {
+  const attacker = gameState.players[visitorId];
+  const defender = gameState.players[ownerId];
+  const tile = BOARD_TILES[tileId];
+  const chosen = getIdleDeputies(attacker).filter(d => selectedSiegeDeputyIds.includes(d.id));
+  beginSiegeWithDefenderDispatch(attacker, defender, tile, toll, chosen);
+}
+
+function beginSiegeWithDefenderDispatch(attacker, defender, tile, toll, chosen) {
+  const atkPower = calcAttackerSiegePower(attacker, chosen);
+  // 守方真人：親自調派援軍（最多2名閒置副將）
+  if (defender && !defender.isAI && !defender.bankrupt && getIdleDeputies(defender).length > 0) {
+    selectedReinDeputyIds = [];
+    renderDefenderDispatchModal(attacker, defender, tile, toll, chosen);
+    return;
+  }
+  // 守方 AI：戰力不足時自動調派最強閒置副將增援（最多2名，夠守就停）
+  let rein = [];
+  if (defender && !defender.bankrupt) {
+    const pool = [...getIdleDeputies(defender)].sort((a, b) => calcDeputySiegePower(b) - calcDeputySiegePower(a));
+    while (rein.length < 2 && pool.length > 0 && calcDefenderSiegePower(tile, rein) <= atkPower) {
+      rein.push(pool.shift());
+    }
+  }
+  launchSiegeAnimation(attacker, defender, tile, toll, chosen, rein);
+}
+
+function toggleReinDeputy(attackerId, defenderId, tileId, toll, deputyId) {
+  if (selectedReinDeputyIds.includes(deputyId)) {
+    selectedReinDeputyIds = selectedReinDeputyIds.filter(id => id !== deputyId);
+  } else if (selectedReinDeputyIds.length < 2) {
+    selectedReinDeputyIds.push(deputyId);
+  } else {
+    showToast('守城援軍最多調派 2 將！');
+    return;
+  }
+  const attacker = gameState.players[attackerId];
+  const chosen = getIdleDeputies(attacker).filter(d => selectedSiegeDeputyIds.includes(d.id));
+  renderDefenderDispatchModal(attacker, gameState.players[defenderId], BOARD_TILES[tileId], toll, chosen);
+}
+function renderDefenderDispatchModal(attacker, defender, tile, toll, chosen) {
+  const idle = [...getIdleDeputies(defender)].sort((a, b) => calcDeputySiegePower(b) - calcDeputySiegePower(a));
+  selectedReinDeputyIds = selectedReinDeputyIds.filter(id => idle.some(d => d.id === id));
+  const rein = idle.filter(d => selectedReinDeputyIds.includes(d.id));
+  const atkPower = calcAttackerSiegePower(attacker, chosen);
+  const defPower = calcDefenderSiegePower(tile, rein);
+  const listHtml = idle.map(d => {
+    const checked = selectedReinDeputyIds.includes(d.id);
+    return `
+      <div class="ink-card rounded-xl p-2.5 flex items-center gap-2.5 cursor-pointer" style="${checked ? 'border:2px solid #2f855a;background:#eafff1;' : ''}"
+           onclick="toggleReinDeputy(${attacker.id}, ${defender.id}, ${tile.id}, ${toll}, '${d.id}')">
+        ${renderCharacterSVG(d, 44)}
+        <div class="min-w-0 text-left flex-1">
+          <div class="font-bold text-sm text-[#231d18]">${checked ? '✅' : '⬜'} ${d.name}（${d.title}）</div>
+          <div class="text-[11px] font-bold text-[#2f855a]">援軍戰力 +${Math.round(calcDeputySiegePower(d) * 0.6)}（武${d.str}・統${d.cmd}）</div>
+        </div>
+      </div>`;
+  }).join('');
+  openModal(`
+    <div>
+      <div class="text-center"><span class="inline-block px-3 py-0.5 rounded-full text-xs font-bold text-white" style="background:${defender.color}">守城警報・請【${defender.char.name}】調派援軍</span></div>
+      <h3 class="font-title text-2xl text-[#8c1d1a] text-center mt-1">🛡️ 守城調派：【${tile.name}】</h3>
+      <p class="text-xs text-center text-[#52473c] mt-1">${attacker.char.name}率${chosen.length ? '【' + chosen.map(d => d.name).join('、') + '】' : '軍'}來攻，攻方戰力 <strong>${atkPower}</strong>；調派後守城戰力（含守城+10%）<strong class="text-[#2f855a]">${defPower}</strong></p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 my-2.5 max-h-64 overflow-y-auto pr-1">${listHtml}</div>
+      <div class="flex justify-center gap-2 mt-2">
+        <button type="button" onclick="confirmDefenderDispatch(${attacker.id}, ${defender.id}, ${tile.id}, ${toll}, false)" class="px-4 py-2 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold text-xs cursor-pointer">不增派（現有駐守應戰）</button>
+        <button type="button" onclick="confirmDefenderDispatch(${attacker.id}, ${defender.id}, ${tile.id}, ${toll}, true)" class="jade-btn px-5 py-2 rounded-xl font-bold text-sm">🛡️ 確認調派並開戰</button>
+      </div>
+    </div>
+  `);
+}
+function confirmDefenderDispatch(attackerId, defenderId, tileId, toll, useRein) {
+  const attacker = gameState.players[attackerId];
+  const defender = gameState.players[defenderId];
+  const tile = BOARD_TILES[tileId];
+  const chosen = getIdleDeputies(attacker).filter(d => selectedSiegeDeputyIds.includes(d.id));
+  const rein = useRein ? getIdleDeputies(defender).filter(d => selectedReinDeputyIds.includes(d.id)) : [];
+  if (rein.length) logMsg(`🛡️ ${defender.char.name}緊急調派【${rein.map(d => d.name).join('、')}】增援【${tile.name}】！`);
+  launchSiegeAnimation(attacker, defender, tile, toll, chosen, rein);
+}
+
+function launchSiegeAnimation(attacker, defender, tile, toll, chosen, rein) {
+  const atkPower = calcAttackerSiegePower(attacker, chosen);
+  const defPower = calcDefenderSiegePower(tile, rein);
+  const humanInvolved = !attacker.isAI || !defender.isAI;
+  if (!humanInvolved) { resolveFullArmySiege(attacker, defender, tile, toll, chosen, rein, atkPower, defPower); return; }
+  const atkChars = [attacker.char, ...chosen]; const atkDolls = atkChars.map(c => siegeDollHtml(c, atkChars.length > 3 ? 54 : (atkChars.length === 3 ? 68 : 84))).join('');
+  const defChars = [defender.char, ...(tile.garrison || []), ...rein];
+  const defDolls = defChars.map(c => siegeDollHtml(c, defChars.length > 4 ? 44 : (defChars.length === 4 ? 54 : (defChars.length === 3 ? 68 : 84)))).join('');
+  openModal(`
+    <div class="text-center">
+      <h3 class="font-title text-2xl text-[#8c1d1a]">🔥 全軍攻城戰場：【${tile.name}】</h3>
+      <div id="siege-arena" class="bg-[#f4ebd8] border border-[#cbbba0] rounded-xl p-3 my-2.5">
+        <div class="font-black text-sm text-[#8c1d1a]">🏯 ${tile.name}攻防大戰（${attacker.char.name} VS ${defender.char.name}）</div>
+        <div class="flex justify-between items-end gap-1 my-2">
+          <div class="flex items-end justify-center gap-0.5 flex-1 min-w-0 overflow-hidden">${atkDolls}</div>
+          <div class="text-2xl shrink-0">💥</div>
+          <div class="flex items-end justify-center gap-0.5 flex-1 min-w-0 overflow-hidden">${defDolls}</div>
+        </div>
+        <div style="height:12px;border-radius:999px;background:#e6d7b9;overflow:hidden;border:1px solid #cbbba0;"><div id="siege-prog" style="height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#b92b27);transition:width .35s;"></div></div>
+        <div id="siege-status" class="text-xs font-bold text-[#8c1d1a] mt-1.5">雲梯衝車進逼城垣，交戰進行中...</div>
+      </div>
+      <div class="grid grid-cols-2 gap-2 text-xs text-left">
+        <div class="bg-[#eaf3ff] border border-[#2b6cb0] rounded-xl p-2">⚔️ 攻方（${attacker.char.name}）<br>出戰：${chosen.length ? chosen.map(d => d.name).join('、') : '主公親征'}<br><strong class="text-[#2b6cb0]">總攻城戰力：${atkPower}</strong></div>
+        <div class="bg-[#fdecec] border border-[#b92b27] rounded-xl p-2">🛡️ 守方（${defender.char.name}・守城+10%）<br>駐將 ${(tile.garrison || []).length} 名${rein.length ? '＋援軍 ' + rein.map(d => d.name).join('、') : ''}<br><strong class="text-[#b92b27]">總守城戰力：${defPower}</strong></div>
+      </div>
+      <button type="button" disabled class="mt-3 px-6 py-2 rounded-xl font-bold text-sm" style="background:#52473c;color:#fff;opacity:.75;">激戰進行中...</button>
+    </div>
+  `);
+  const stages = ['雲梯衝車進逼城垣，交戰進行中...', '箭雨交鋒，城頭守軍奮力抵抗！', '攻城槌猛撞城門，殺聲震天！', '勝負即將揭曉...'];
+  let progress = 0;
+  clearInterval(_siegeTimer);
+  _siegeTimer = setInterval(() => {
+    progress += 25;
+    const fill = document.getElementById('siege-prog');
+    const msg = document.getElementById('siege-status');
+    const arena = document.getElementById('siege-arena');
+    if (fill) fill.style.width = progress + '%';
+    if (msg) msg.textContent = stages[Math.min(stages.length - 1, progress / 25 - 1)] + '（進度 ' + progress + '%）';
+    if (arena) { arena.classList.remove('siege-shake'); void arena.offsetWidth; arena.classList.add('siege-shake'); }
+    if (progress >= 100) {
+      clearInterval(_siegeTimer);
+      resolveFullArmySiege(attacker, defender, tile, toll, chosen, rein, atkPower, defPower);
+    }
+  }, 420);
+}
+
+function resolveFullArmySiege(attacker, defender, tile, toll, chosen, rein, atkPower, defPower) {
+  const win = atkPower > defPower;
+  let title = '', resultText = '', capturedCity = false;
+  if (win) {
+    const captureMsg = tryCaptureGarrisonGeneral(attacker, defender, tile);
     tile.owner = attacker.id;
     tile.level = Math.max(0, tile.level - 1);
     tile.garrison = [];
     capturedCity = true;
-    resultText = `${attacker.char.name}全軍(${aPower}點)攻破【${tile.name}】城防(${dPower}點)，直接奪下城池！${captureMsg}`;
-    if (isAI) autoAssignAIGarrison(attacker, tile);
-  } else if (diff > 0) {
-    title = '⚔️ 全軍突圍成功・免付過路費！';
-    captureMsg = tryCaptureGarrisonGeneral(attacker, defender, tile);
-    if ((attacker.char.id === 'qinming' || attacker.char.id === 'weidingguo') && tile.level > 0) {
-      tile.level--;
-    }
-    resultText = `${attacker.char.name}(${aPower}點)衝破【${tile.name}】防線(${dPower}點)，揚長而去免付過路費！${captureMsg}`;
+    title = '🎉 全軍破城大捷：' + tile.name;
+    resultText = `${attacker.char.name}全軍戰力 ${atkPower} 擊破守方防禦 ${defPower}，成功奪下【${tile.name}】！${captureMsg}`;
+    if (attacker.isAI) autoAssignAIGarrison(attacker, tile);
   } else {
-    title = '💥 攻城受挫・雙倍慘敗！';
-    const penalty = Math.round(toll * 1.5);
-    defender.gold += Math.min(Math.max(0, attacker.gold), penalty);
-    changeGold(attacker, -penalty);
-    resultText = `${attacker.char.name}(${aPower}點)踢到鐵板撞上城防(${dPower}點)，灰頭土臉賠付 ${penalty.toLocaleString()} 兩！`;
+    const comp = Math.min(Math.max(0, attacker.gold), Math.round(toll * 0.8));
+    attacker.gold -= comp;
+    if (defender && !defender.bankrupt) defender.gold += comp;
+    title = '💥 攻城失利撤退';
+    resultText = `${attacker.char.name}戰力 ${atkPower} 未能攻破守方防禦 ${defPower}，撤軍並賠償軍費 ${comp.toLocaleString()} 兩！`;
+    checkBankruptcy(attacker);
   }
-
   logMsg(`⚔️ ${resultText}`);
   renderBoard();
   updatePlayersSidebar();
 
-  if (isAI) {
-    showEventBroadcast(attacker, title, resultText, diff > 0 ? '#2f855a' : '#8c1d1a', 2700, () => {
-      endTurn();
-    });
-  } else {
-    openModal(`
-      <div class="text-center">
-        <h3 class="font-title text-2xl ${diff > 0 ? 'text-[#2f855a]' : 'text-[#8c1d1a]'} mb-2">${title}</h3>
-        <div class="flex justify-around items-center my-3 bg-[#f4ebd8] p-3 rounded-xl border border-[#cbbba0]">
-          <div>
-            ${renderCharacterSVG(attacker.char, 54)}
-            <div class="font-bold text-xs mt-1">${attacker.char.name}</div>
-            <div class="text-lg font-black text-[#8c1d1a]">${aPower} 點</div>
-          </div>
-          <div class="font-title text-2xl text-[#52473c]">VS</div>
-          <div>
-            ${renderCharacterSVG(defender.char, 54)}
-            <div class="font-bold text-xs mt-1">${defender.char.name} (城防${dPower - diceD * 3})</div>
-            <div class="text-lg font-black text-[#2b6cb0]">${dPower} 點</div>
-          </div>
-        </div>
-        <p class="text-sm font-bold text-[#231d18] mb-4">${resultText}</p>
-        ${capturedCity && attacker.deputies.length > 0 ? `
-          <div class="flex justify-center gap-2">
-            <button type="button" onclick="closeModal(); endTurn();" class="px-4 py-2 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold cursor-pointer">暫不派兵</button>
-            <button type="button" onclick="openGarrisonModal(${tile.id}, true)" class="jade-btn px-5 py-2 rounded-xl font-bold">🛡️ 立即派遣守將</button>
-          </div>
-        ` : `
-          <button type="button" onclick="closeModal(); endTurn();" class="seal-btn px-6 py-2 rounded-xl font-bold">確定</button>
-        `}
-      </div>
-    `);
+  if (attacker.isAI && defender.isAI) {
+    showEventBroadcast(attacker, title, resultText, win ? '#2f855a' : '#8c1d1a', 2700, () => endTurn());
+    return;
   }
+  openModal(`
+    <div class="text-center">
+      <h3 class="font-title text-2xl ${win ? 'text-[#2f855a]' : 'text-[#8c1d1a]'} mb-2">${title}</h3>
+      <div class="flex justify-around items-center my-3 bg-[#f4ebd8] p-3 rounded-xl border border-[#cbbba0]">
+        <div>${siegeDollHtml(attacker.char, 72)}<div class="text-lg font-black text-[#8c1d1a]">${atkPower}</div></div>
+        <div class="font-title text-2xl text-[#52473c]">VS</div>
+        <div>${siegeDollHtml(defender.char, 72)}<div class="text-lg font-black text-[#2b6cb0]">${defPower}</div></div>
+      </div>
+      <p class="text-sm font-bold text-[#231d18] mb-4">${resultText}</p>
+      ${capturedCity && !attacker.isAI && attacker.deputies.length > 0 ? `
+        <div class="flex justify-center gap-2">
+          <button type="button" onclick="closeModal(); endTurn();" class="px-4 py-2 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold cursor-pointer">暫不派兵</button>
+          <button type="button" onclick="openGarrisonModal(${tile.id}, true)" class="jade-btn px-5 py-2 rounded-xl font-bold">🛡️ 立即派遣守將</button>
+        </div>` : `
+        <button type="button" onclick="closeModal(); endTurn();" class="seal-btn px-6 py-2 rounded-xl font-bold">確定</button>`}
+    </div>
+  `);
+}
+
+function executeFullArmySiege(attacker, defender, tile, toll, isAI) {
+  if (!isAI) { openSiegeSelectModal(attacker.id, defender.id, tile.id, toll); return; }
+  const chosen = [...getIdleDeputies(attacker)]
+    .sort((a, b) => calcDeputySiegePower(b) - calcDeputySiegePower(a)).slice(0, 3);
+  selectedSiegeDeputyIds = chosen.map(d => d.id);
+  beginSiegeWithDefenderDispatch(attacker, defender, tile, toll, chosen);
 }
 
 /**
