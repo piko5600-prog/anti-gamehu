@@ -1,5 +1,5 @@
 // 爆笑水滸傳大富翁 — 離線快取
-const CACHE_NAME = 'shuihu-monopoly-v13';
+const CACHE_NAME = 'shuihu-monopoly-v14';
 const NAV_TIMEOUT_MS = 2500;
 const NAV_NOCACHE_TIMEOUT_MS = 20000;
 const FALLBACK_HTML = '<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>fallback</title></head>'

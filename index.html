@@ -398,7 +398,7 @@ body>header{background:#231d18;color:#f4ebd8;padding:.5rem .75rem;box-sizing:bor
           </button>
         </div>
         <p class="text-xs sm:text-sm text-[#52473c] mt-1.5">
-          基礎起始資金 <strong>10,000 兩</strong>（富豪特技 11,500 兩）｜副將<strong>人數不限</strong>（疊加 <strong>60%</strong> 六維）｜每城最多駐守 <strong>3 武將</strong>（城防＝武力＋統御＋智力，政治40起每+5點過路費+2%）。
+          基礎起始資金 <strong>10,000 兩</strong>（富豪特技 11,500 兩）｜副將<strong>人數不限</strong>（疊加 <strong>60%</strong> 六維）｜每城最多駐守 <strong>3 武將</strong>（城防＝武力＋統御＋智力，政治40起每+5點過路費+2%）。開局常備兵 <strong>1,200</strong>、糧草 <strong>12,000</strong>；占城後可調派兵力與糧草進城（駐城每10兵城防+1、常備每40兵攻城+1），每回合依糧兵比 0.5:1 耗糧，城池產糧產兵。
         </p>
       </div>
 
@@ -986,6 +986,8 @@ BOARD_TILES.forEach(t => {
   t.owner = null;
   t.level = 0;
   t.garrison = [];
+  t.reinforcementTroops = 0;
+  t.foodStock = 0;
 });
 
 /**
@@ -1413,6 +1415,8 @@ function buildSerializableSaveData() {
       isAI: p.isAI,
       color: p.color,
       gold: p.gold,
+      food: getPlayerFood(p),
+      baseTroops: getPlayerBaseTroops(p),
       pos: p.pos,
       jailTurns: p.jailTurns,
       freePass: p.freePass,
@@ -1424,7 +1428,9 @@ function buildSerializableSaveData() {
       id: t.id,
       owner: t.owner,
       level: t.level,
-      garrisonIds: (t.garrison || []).map(g => g.id)
+      garrisonIds: (t.garrison || []).map(g => g.id),
+      reinforcementTroops: getTileReinforcementTroops(t),
+      foodStock: getTileFoodStock(t)
     }))
   };
 }
@@ -1479,6 +1485,8 @@ function applyLoadedSaveData(data) {
       isAI: Boolean(sp.isAI),
       color: sp.color || PLAYER_COLORS[idx],
       gold: Number(sp.gold) || 0,
+      food: (typeof sp.food === 'number' && sp.food >= 0) ? sp.food : 12000,
+      baseTroops: (typeof sp.baseTroops === 'number' && sp.baseTroops >= 0) ? sp.baseTroops : 1200,
       pos: Math.min(BOARD_TILES.length - 1, Math.max(0, Number(sp.pos) || 0)),
       jailTurns: Number(sp.jailTurns) || 0,
       freePass: Boolean(sp.freePass),
@@ -1502,6 +1510,8 @@ function applyLoadedSaveData(data) {
     if (st.owner !== null && st.owner !== undefined && gameState.players[st.owner] && !gameState.players[st.owner].bankrupt) {
       tile.owner = st.owner;
       tile.level = Math.min(3, Math.max(0, Number(st.level) || 0));
+      tile.reinforcementTroops = Math.max(0, Number(st.reinforcementTroops) || 0);
+      tile.foodStock = Math.max(0, Number(st.foodStock) || 0);
       const ownerP = gameState.players[st.owner];
       tile.garrison = (st.garrisonIds || [])
         .map(gid => ownerP.deputies.find(d => d.id === gid))
@@ -1724,6 +1734,8 @@ function startGame() {
       isAI: slot.isAI,
       color: PLAYER_COLORS[i],
       gold: startGold,
+      food: 12000,
+      baseTroops: 1200,
       pos: 0,
       jailTurns: 0,
       freePass: false,
@@ -1799,6 +1811,155 @@ function getBuildingTitle(tile, owner) {
   return names[tile.level] || names[0];
 }
 
+
+/**
+ * 兵糧調派（比照《爆笑三國志》城防駐將與兵糧調動，依水滸戰力量級縮放）：
+ * 主公常備兵 baseTroops／糧草 food ⇄ 城池駐守兵 reinforcementTroops／存糧 foodStock
+ * 駐城每10兵城防+1；常備每40兵攻城戰力+1；每回合糧兵比 0.5:1 耗糧。
+ */
+function getPlayerBaseTroops(player) {
+  if (!player) return 0;
+  if (typeof player.baseTroops !== 'number' || player.baseTroops < 0) player.baseTroops = 1200;
+  return Math.floor(player.baseTroops);
+}
+function getPlayerFood(player) {
+  if (!player) return 0;
+  if (typeof player.food !== 'number' || player.food < 0) player.food = 12000;
+  return Math.floor(player.food);
+}
+function getTileReinforcementTroops(tile) {
+  if (!tile) return 0;
+  if (typeof tile.reinforcementTroops !== 'number' || tile.reinforcementTroops < 0) tile.reinforcementTroops = 0;
+  return Math.floor(tile.reinforcementTroops);
+}
+function getTileFoodStock(tile) {
+  if (!tile) return 0;
+  if (typeof tile.foodStock !== 'number' || tile.foodStock < 0) tile.foodStock = 0;
+  return Math.floor(tile.foodStock);
+}
+function getPlayerCityTroops(player) {
+  if (!player) return 0;
+  return BOARD_TILES.filter(t => t.owner === player.id)
+    .reduce((sum, t) => sum + getTileReinforcementTroops(t), 0);
+}
+function getPlayerTotalTroops(player) {
+  return getPlayerBaseTroops(player) + getPlayerCityTroops(player);
+}
+function transferCityTroops(tileId, amount, direction, isTurnAction) {
+  const tile = BOARD_TILES[tileId];
+  if (!tile || tile.owner === null) return;
+  const p = gameState.players[tile.owner];
+  const amt = Math.max(0, Math.floor(Number(amount) || 0));
+  if (amt <= 0) { showToast('請先拉動滑桿或點選調派兵力數量！'); return; }
+  if (direction === 'to_city') {
+    const actual = Math.min(amt, getPlayerBaseTroops(p));
+    if (actual <= 0) { showToast('主公可用常備兵不足！'); return; }
+    p.baseTroops = getPlayerBaseTroops(p) - actual;
+    tile.reinforcementTroops = getTileReinforcementTroops(tile) + actual;
+    logMsg(`🛡️ ${p.char.name}調動 ${actual.toLocaleString()} 兵力進駐【${tile.name}】（城防 +${Math.floor(tile.reinforcementTroops / 10)}）！`);
+  } else {
+    const actual = Math.min(amt, getTileReinforcementTroops(tile));
+    if (actual <= 0) { showToast('該城池可調回的駐守兵力不足！'); return; }
+    tile.reinforcementTroops = getTileReinforcementTroops(tile) - actual;
+    p.baseTroops = getPlayerBaseTroops(p) + actual;
+    logMsg(`↩️ ${p.char.name}從【${tile.name}】調回 ${actual.toLocaleString()} 兵力至主公軍帳！`);
+  }
+  renderBoard(); updatePlayersSidebar();
+  openGarrisonModal(tileId, isTurnAction);
+}
+function transferCityFood(tileId, amount, direction, isTurnAction) {
+  const tile = BOARD_TILES[tileId];
+  if (!tile || tile.owner === null) return;
+  const p = gameState.players[tile.owner];
+  const amt = Math.max(0, Math.floor(Number(amount) || 0));
+  if (amt <= 0) { showToast('請先拉動滑桿或點選運糧數量！'); return; }
+  if (direction === 'to_city') {
+    const actual = Math.min(amt, getPlayerFood(p));
+    if (actual <= 0) { showToast('主公可用糧草不足！'); return; }
+    p.food = getPlayerFood(p) - actual;
+    tile.foodStock = getTileFoodStock(tile) + actual;
+    logMsg(`🌾 ${p.char.name}運送 ${actual.toLocaleString()} 糧草入庫【${tile.name}】！`);
+  } else {
+    const actual = Math.min(amt, getTileFoodStock(tile));
+    if (actual <= 0) { showToast('該城池可調出的存糧不足！'); return; }
+    tile.foodStock = getTileFoodStock(tile) - actual;
+    p.food = getPlayerFood(p) + actual;
+    logMsg(`↩️ ${p.char.name}從【${tile.name}】調出 ${actual.toLocaleString()} 糧草至主公糧倉！`);
+  }
+  renderBoard(); updatePlayersSidebar();
+  openGarrisonModal(tileId, isTurnAction);
+}
+function dispatchFromSlider(tileId, kind, isTurnAction) {
+  const el = document.getElementById(kind === 'troops' ? 'dispatch-troops-range' : 'dispatch-food-range');
+  const amt = el ? Number(el.value) : 0;
+  if (kind === 'troops') transferCityTroops(tileId, amt, 'to_city', isTurnAction);
+  else transferCityFood(tileId, amt, 'to_city', isTurnAction);
+}
+// AI 占城／奪城後自動調派：留 300 常備兵與 1,000 糧草作主隊，餘力派 300 兵＋750 糧進城
+function autoDispatchAILogistics(player, tile) {
+  if (!player || !tile || tile.owner !== player.id) return { troops: 0, food: 0 };
+  const troops = Math.min(300, Math.max(0, getPlayerBaseTroops(player) - 300));
+  const food = Math.min(750, Math.max(0, getPlayerFood(player) - 1000));
+  if (troops > 0) {
+    player.baseTroops = getPlayerBaseTroops(player) - troops;
+    tile.reinforcementTroops = getTileReinforcementTroops(tile) + troops;
+  }
+  if (food > 0) {
+    player.food = getPlayerFood(player) - food;
+    tile.foodStock = getTileFoodStock(tile) + food;
+  }
+  if (troops > 0 || food > 0) {
+    logMsg(`🛡️ ${player.char.name}占城後調派 ${troops.toLocaleString()} 兵、${food.toLocaleString()} 糧進駐【${tile.name}】！`);
+  }
+  return { troops, food };
+}
+// 每回合城池產糧產兵＋耗糧結算（比照三國：產出入主公、糧兵比 0.5:1、缺糧士氣折減）
+function settleLogisticsForTurn(player) {
+  if (!player || player.bankrupt) return null;
+  const owned = BOARD_TILES.filter(t => t.owner === player.id);
+  let prodFood = 0, prodTroops = 0;
+  owned.forEach(t => {
+    const polSum = (t.garrison || []).reduce((sum, g) => sum + g.pol, 0);
+    prodFood += Math.round(150 + (t.level || 0) * 75 + polSum * 0.5);
+    prodTroops += 40 + (t.level || 0) * 20;
+  });
+  if (owned.length > 0) {
+    player.food = getPlayerFood(player) + prodFood;
+    player.baseTroops = getPlayerBaseTroops(player) + prodTroops;
+    logMsg(`🌾 ${player.char.name} ${owned.length}座城池生產：糧草+${prodFood.toLocaleString()}、兵力+${prodTroops.toLocaleString()}。`);
+  }
+  const totalTroops = getPlayerTotalTroops(player);
+  const foodNeeded = Math.round(totalTroops * 0.5);
+  let remaining = foodNeeded, cityConsumed = 0;
+  // 駐城兵先吃城池存糧
+  owned.forEach(t => {
+    const need = Math.round(getTileReinforcementTroops(t) * 0.5);
+    const eat = Math.min(need, getTileFoodStock(t), remaining);
+    t.foodStock = getTileFoodStock(t) - eat;
+    cityConsumed += eat; remaining -= eat;
+  });
+  const lordConsumed = Math.min(remaining, getPlayerFood(player));
+  player.food = getPlayerFood(player) - lordConsumed;
+  remaining -= lordConsumed;
+  const shortfall = remaining;
+  let moralePenalty = 0;
+  if (shortfall > 0) {
+    moralePenalty = Math.min(totalTroops, Math.max(20, Math.round((shortfall / 0.5) * 0.25)));
+    let cut = moralePenalty;
+    const cutBase = Math.min(cut, getPlayerBaseTroops(player));
+    player.baseTroops = getPlayerBaseTroops(player) - cutBase; cut -= cutBase;
+    owned.forEach(t => {
+      if (cut <= 0) return;
+      const c = Math.min(cut, getTileReinforcementTroops(t));
+      t.reinforcementTroops = getTileReinforcementTroops(t) - c; cut -= c;
+    });
+    logMsg(`⚠️ ${player.char.name}兵力 ${totalTroops.toLocaleString()}（糧兵比 0.5:1 需糧 ${foodNeeded.toLocaleString()}），糧草不足 ${shortfall.toLocaleString()}，士氣折減 -${moralePenalty.toLocaleString()} 兵！`);
+  } else if (foodNeeded > 0) {
+    logMsg(`🌾 ${player.char.name}依糧兵比 0.5:1 消耗糧草 ${foodNeeded.toLocaleString()}（城池存糧 ${cityConsumed.toLocaleString()}＋主公糧倉 ${lordConsumed.toLocaleString()}，總兵力 ${totalTroops.toLocaleString()}）。`);
+  }
+  return { prodFood, prodTroops, totalTroops, foodNeeded, cityConsumed, lordConsumed, shortfall, moralePenalty };
+}
+
 /**
  * 駐守武將政治力過路費加成：
  * 每位駐守武將以政治力 40 為底線，每超過 +5 點，過路費加成 +2%
@@ -1815,7 +1976,7 @@ function calculateGarrisonPolBonusRate(tile) {
 }
 
 /**
- * 城防值：駐守武將武力 + 統御 + 智力，另計入城池基礎與建築防禦
+ * 城防值：駐守武將武力 + 統御 + 智力，另計入城池基礎、建築防禦與駐守兵力（每10兵+1）
  */
 function calculateGarrisonDefense(tile) {
   if (!tile) return 0;
@@ -1827,7 +1988,7 @@ function calculateGarrisonDefense(tile) {
       generalDef += (g.str + g.cmd + g.int);
     });
   }
-  return baseDef + bldgDef + generalDef;
+  return baseDef + bldgDef + generalDef + Math.floor(getTileReinforcementTroops(tile) / 10);
 }
 
 function calculateTileToll(tile, levelOverride) {
@@ -2154,6 +2315,7 @@ function updatePlayersSidebar() {
                 ${p.bankrupt ? '💀 破產' : `💰 ${p.gold.toLocaleString()}兩`}
               </span>
             </div>
+            <div class="text-[10px] font-bold text-[#2f855a] mt-0.5">🌾 糧草 ${getPlayerFood(p).toLocaleString()}｜🛡️ 兵力 ${getPlayerTotalTroops(p).toLocaleString()}（常備 ${getPlayerBaseTroops(p).toLocaleString()}＋駐城 ${getPlayerCityTroops(p).toLocaleString()}）</div>
             <div class="text-[10px] text-[#52473c] flex justify-between mt-0.5">
               <span>城池: ${ownedCities.length}座 | 總資產: ${netWorth.toLocaleString()}</span>
               ${p.freePass ? `<span class="text-[#2f855a] font-bold">🎫免租令</span>` : ''}
@@ -2429,17 +2591,15 @@ function buyCity(tileId, price) {
   tile.owner = p.id;
   tile.level = 0;
   tile.garrison = [];
+  tile.reinforcementTroops = 0;
+  tile.foodStock = 0;
   closeModal();
   renderBoard();
   updatePlayersSidebar();
   const desc = `${p.char.name}豪擲 ${price.toLocaleString()} 兩買下無主城池【${tile.name}】，正式插旗立寨！`;
   logMsg(`🚩 ${desc}`);
-  showEventBroadcast(p, `🚩 佔領城池【${tile.name}】`, desc, '#2f855a', 2200, () => {
-    if (p.deputies.length > 0) {
-      openGarrisonModal(tile.id, true);
-    } else {
-      endTurn();
-    }
+  showEventBroadcast(p, `🚩 佔領城池【${tile.name}】`, desc + '請立即調派兵力、糧草與守將。', '#2f855a', 2200, () => {
+    openGarrisonModal(tile.id, true);
   });
 }
 
@@ -2488,7 +2648,10 @@ function handleUnownedCity(player, tile) {
       tile.owner = player.id;
       tile.level = 0;
       tile.garrison = [];
+      tile.reinforcementTroops = 0;
+      tile.foodStock = 0;
       autoAssignAIGarrison(player, tile);
+      autoDispatchAILogistics(player, tile);
       renderBoard();
       updatePlayersSidebar();
       const desc = `${player.char.name}豪擲 ${price.toLocaleString()} 兩買下無主城池【${tile.name}】，正式插旗立寨！`;
@@ -3142,7 +3305,7 @@ function calcDeputySiegePower(c) {
   return power;
 }
 function calcAttackerSiegePower(attacker, deputies) {
-  let power = calcDeputySiegePower(attacker.char);
+  let power = calcDeputySiegePower(attacker.char) + Math.floor(getPlayerBaseTroops(attacker) / 40);
   (deputies || []).forEach(d => { power += Math.round(calcDeputySiegePower(d) * 0.6); });
   if (attacker.char.id === 'sunli') power += 12;
   return power;
@@ -3205,8 +3368,8 @@ function renderSiegeSelectModal(visitorId, ownerId, tileId, toll) {
       <h3 class="font-title text-2xl text-[#8c1d1a] text-center">⚔️ 全軍攻城點將（${selectedSiegeDeputyIds.length}/3 將）</h3>
       <p class="text-xs text-center text-[#52473c] mt-1">進攻【${tile.name}】（${owner.char.name}領地・${getBuildingTitle(tile, owner)}）｜駐將：${tile.garrison && tile.garrison.length ? tile.garrison.map(g => g.name).join('、') : '無'}</p>
       <div class="grid grid-cols-2 gap-2 my-2.5 text-center text-xs">
-        <div class="bg-[#eaf3ff] border border-[#2b6cb0] rounded-xl p-2">攻方總戰力<br><strong class="text-lg text-[#2b6cb0]">${atkPower}</strong><br><span class="text-[10px] text-[#52473c]">主公 ${calcDeputySiegePower(visitor.char)}＋出戰副將</span></div>
-        <div class="bg-[#fdecec] border border-[#b92b27] rounded-xl p-2">守方駐守戰力<br><strong class="text-lg text-[#b92b27]">${defPower}</strong><br><span class="text-[10px] text-[#52473c]">含守城+10%，未含守方援軍</span></div>
+        <div class="bg-[#eaf3ff] border border-[#2b6cb0] rounded-xl p-2">攻方總戰力<br><strong class="text-lg text-[#2b6cb0]">${atkPower}</strong><br><span class="text-[10px] text-[#52473c]">主公 ${calcDeputySiegePower(visitor.char)}＋常備兵 ${Math.floor(getPlayerBaseTroops(visitor) / 40)}＋出戰副將</span></div>
+        <div class="bg-[#fdecec] border border-[#b92b27] rounded-xl p-2">守方駐守戰力<br><strong class="text-lg text-[#b92b27]">${defPower}</strong><br><span class="text-[10px] text-[#52473c]">含守城+10%與駐城 ${getTileReinforcementTroops(tile).toLocaleString()} 兵，未含守方援軍</span></div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">${listHtml}</div>
       <div class="flex justify-center gap-2 mt-3">
@@ -3352,10 +3515,11 @@ function resolveFullArmySiege(attacker, defender, tile, toll, chosen, rein, atkP
     tile.owner = attacker.id;
     tile.level = Math.max(0, tile.level - 1);
     tile.garrison = [];
+    tile.reinforcementTroops = 0; // 原守軍潰散；城池存糧保留由新城主接收
     capturedCity = true;
     title = '🎉 全軍破城大捷：' + tile.name;
     resultText = `${attacker.char.name}全軍戰力 ${atkPower} 擊破守方防禦 ${defPower}，成功奪下【${tile.name}】！${captureMsg}`;
-    if (attacker.isAI) autoAssignAIGarrison(attacker, tile);
+    if (attacker.isAI) { autoAssignAIGarrison(attacker, tile); autoDispatchAILogistics(attacker, tile); }
   } else {
     const comp = Math.min(Math.max(0, attacker.gold), Math.round(toll * 0.8));
     attacker.gold -= comp;
@@ -3381,10 +3545,10 @@ function resolveFullArmySiege(attacker, defender, tile, toll, chosen, rein, atkP
         <div>${siegeDollHtml(defender.char, 72)}<div class="text-lg font-black text-[#2b6cb0]">${defPower}</div></div>
       </div>
       <p class="text-sm font-bold text-[#231d18] mb-4">${resultText}</p>
-      ${capturedCity && !attacker.isAI && attacker.deputies.length > 0 ? `
+      ${capturedCity && !attacker.isAI ? `
         <div class="flex justify-center gap-2">
           <button type="button" onclick="closeModal(); endTurn();" class="px-4 py-2 rounded-xl border-2 border-[#231d18] bg-[#e6d7b9] font-bold cursor-pointer">暫不派兵</button>
-          <button type="button" onclick="openGarrisonModal(${tile.id}, true)" class="jade-btn px-5 py-2 rounded-xl font-bold">🛡️ 立即派遣守將</button>
+          <button type="button" onclick="openGarrisonModal(${tile.id}, true)" class="jade-btn px-5 py-2 rounded-xl font-bold">🛡️ 立即調派兵糧守將</button>
         </div>` : `
         <button type="button" onclick="closeModal(); endTurn();" class="seal-btn px-6 py-2 rounded-xl font-bold">確定</button>`}
     </div>
@@ -3464,6 +3628,43 @@ function openGarrisonModal(tileId, isTurnAction) {
   if (!tile.garrison) tile.garrison = [];
   const gDef = calculateGarrisonDefense(tile);
   const polPct = Math.round(calculateGarrisonPolBonusRate(tile) * 100);
+  const cityTroops = getTileReinforcementTroops(tile);
+  const lordTroops = getPlayerBaseTroops(p);
+  const cityFood = getTileFoodStock(tile);
+  const lordFood = getPlayerFood(p);
+  const defTroops = Math.min(300, lordTroops);
+  const defFood = Math.min(750, lordFood);
+  const logisticsHtml = `
+    <div class="mt-3 text-left bg-[#fdfaf2] border-2 border-[#2f855a] rounded-xl p-3">
+      <div class="text-xs font-black text-[#2f855a]">🛡️ 調動城池駐守兵力（駐城每10兵城防+1）</div>
+      <div class="text-[11px] text-[#52473c] mt-0.5">城池駐守兵：<strong>${cityTroops.toLocaleString()}</strong>（城防 +${Math.floor(cityTroops / 10)}）｜主公可用常備兵：<strong>${lordTroops.toLocaleString()}</strong></div>
+      <div class="flex items-center gap-2 mt-1.5">
+        <input id="dispatch-troops-range" type="range" min="0" max="${lordTroops}" step="50" value="${defTroops}" class="flex-1" style="accent-color:#2f855a;"
+          oninput="document.getElementById('dispatch-troops-val').textContent=Number(this.value).toLocaleString()+' 兵'">
+        <span id="dispatch-troops-val" class="text-xs font-black text-[#8c1d1a] shrink-0">${defTroops.toLocaleString()} 兵</span>
+        <button type="button" onclick="dispatchFromSlider(${tileId}, 'troops', ${isTurnAction})" ${lordTroops <= 0 ? 'disabled' : ''} class="jade-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold">派兵進城</button>
+      </div>
+      <div class="flex flex-wrap gap-1.5 mt-1.5">
+        <button type="button" onclick="transferCityTroops(${tileId}, 100, 'to_city', ${isTurnAction})" ${lordTroops < 100 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#d6eadf] border border-[#2f855a] text-[11px] font-bold">➕ 派100兵</button>
+        <button type="button" onclick="transferCityTroops(${tileId}, 300, 'to_city', ${isTurnAction})" ${lordTroops < 300 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#d6eadf] border border-[#2f855a] text-[11px] font-bold">➕ 派300兵</button>
+        <button type="button" onclick="transferCityTroops(${tileId}, 100, 'to_lord', ${isTurnAction})" ${cityTroops < 100 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#efe3c8] border border-[#cbbba0] text-[11px] font-bold">↩️ 調回100兵</button>
+        <button type="button" onclick="transferCityTroops(${tileId}, ${cityTroops}, 'to_lord', ${isTurnAction})" ${cityTroops <= 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#efe3c8] border border-[#cbbba0] text-[11px] font-bold">↩️ 全數調回</button>
+      </div>
+      <div class="text-xs font-black text-[#b7791f] mt-3">🌾 調動城池儲備糧草（糧兵比 0.5:1｜本城駐軍每回合耗糧 ${Math.round(cityTroops * 0.5).toLocaleString()}）</div>
+      <div class="text-[11px] text-[#52473c] mt-0.5">城池存糧：<strong>${cityFood.toLocaleString()}</strong>｜主公可用糧草：<strong>${lordFood.toLocaleString()}</strong></div>
+      <div class="flex items-center gap-2 mt-1.5">
+        <input id="dispatch-food-range" type="range" min="0" max="${lordFood}" step="50" value="${defFood}" class="flex-1" style="accent-color:#b7791f;"
+          oninput="document.getElementById('dispatch-food-val').textContent=Number(this.value).toLocaleString()+' 糧'">
+        <span id="dispatch-food-val" class="text-xs font-black text-[#8c1d1a] shrink-0">${defFood.toLocaleString()} 糧</span>
+        <button type="button" onclick="dispatchFromSlider(${tileId}, 'food', ${isTurnAction})" ${lordFood <= 0 ? 'disabled' : ''} class="gold-btn shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold">運糧入城</button>
+      </div>
+      <div class="flex flex-wrap gap-1.5 mt-1.5">
+        <button type="button" onclick="transferCityFood(${tileId}, 250, 'to_city', ${isTurnAction})" ${lordFood < 250 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#fdf3d7] border border-[#b7791f] text-[11px] font-bold">🌾 運250糧</button>
+        <button type="button" onclick="transferCityFood(${tileId}, 750, 'to_city', ${isTurnAction})" ${lordFood < 750 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#fdf3d7] border border-[#b7791f] text-[11px] font-bold">🌾 運750糧</button>
+        <button type="button" onclick="transferCityFood(${tileId}, 250, 'to_lord', ${isTurnAction})" ${cityFood < 250 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#efe3c8] border border-[#cbbba0] text-[11px] font-bold">↩️ 調回250糧</button>
+        <button type="button" onclick="transferCityFood(${tileId}, ${cityFood}, 'to_lord', ${isTurnAction})" ${cityFood <= 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#efe3c8] border border-[#cbbba0] text-[11px] font-bold">↩️ 全數調回</button>
+      </div>
+    </div>`;
 
   const stationedHtml = tile.garrison.length > 0
     ? tile.garrison.map(g => {
@@ -3518,11 +3719,12 @@ function openGarrisonModal(tileId, isTurnAction) {
 
   openModal(`
     <div>
-      <h3 class="font-title text-2xl text-[#2f855a] text-center">🛡️ 【${tile.name}】城防駐守調度 (最多3人)</h3>
+      <h3 class="font-title text-2xl text-[#2f855a] text-center">🛡️ 【${tile.name}】城防駐將與兵糧調動</h3>
       <p class="text-xs text-center text-[#52473c] mt-0.5">
-        城防值：<strong>${gDef}</strong>（武力+統御+智力+城防）｜駐將政治加成：<strong>+${polPct}%</strong>（政治40起線每+5點+2%）
+        城防值：<strong>${gDef}</strong>（駐將武力+統御+智力＋基礎建築＋駐城 ${cityTroops.toLocaleString()} 兵）｜駐將政治加成：<strong>+${polPct}%</strong>
       </p>
 
+      ${logisticsHtml}
       <div class="mt-3">
         <div class="text-xs font-bold text-[#8c1d1a] mb-1">已駐守守將 (${tile.garrison.length}/3)：</div>
         <div class="space-y-2">${stationedHtml}</div>
@@ -3855,6 +4057,8 @@ function checkBankruptcy(player) {
         t.owner = null;
         t.level = 0;
         t.garrison = [];
+        t.reinforcementTroops = 0;
+        t.foodStock = 0;
       }
     });
     logMsg(`💀 ${player.char.name}銀兩耗盡宣告破產，名下城池與副將全數解散充公！`);
@@ -3914,6 +4118,7 @@ function endTurn() {
     if (finishedP.char.id === 'songqing') finishedP.gold += 220;
     if (finishedP.char.id === 'zhangqing_veg') finishedP.gold += 180;
     if (finishedP.char.id === 'wudalang') finishedP.gold += 280;
+    settleLogisticsForTurn(finishedP);
   }
 
   let next = (gameState.currentTurn + 1) % gameState.players.length;
@@ -4224,7 +4429,7 @@ function onTileClick(tileId) {
           <div>目前城主：<strong>${owner ? `${owner.char.name} (${getBuildingTitle(tile, owner)})` : '無主空地'}</strong></div>
           ${owner ? `
             <div>過路費：<strong>${toll.toLocaleString()} 兩</strong> (駐將政治加成 +${polPct}%)</div>
-            <div>城防總值：<strong>${gDef}</strong>｜駐將：<strong>${tile.garrison && tile.garrison.length ? tile.garrison.map(g=>g.name).join('、') : '無'}</strong></div>
+            <div>城防總值：<strong>${gDef}</strong>｜駐城兵：<strong>${getTileReinforcementTroops(tile).toLocaleString()}</strong>｜存糧：<strong>${getTileFoodStock(tile).toLocaleString()}</strong>｜駐將：<strong>${tile.garrison && tile.garrison.length ? tile.garrison.map(g=>g.name).join('、') : '無'}</strong></div>
           ` : ''}
         </div>
       ` : ''}
